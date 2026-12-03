@@ -1,3 +1,29 @@
+## Base de datos de Proyecto II
+
+Laravel usa las variables `DB_*` del archivo `.env`. Si no tienes ese archivo, copia `.env.example` como `.env`.
+
+### MySQL local con XAMPP
+
+1. Inicia MySQL desde el panel de XAMPP y crea una base vacía llamada `sigel_db` en phpMyAdmin.
+2. Configura estas variables en `.env`. Ajusta el puerto, el usuario o la contraseña si cambiaste los valores de XAMPP.
+
+   ```dotenv
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=sigel_db
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
+
+3. Desde la raíz del proyecto, ejecuta `php artisan config:clear` y luego `php artisan migrate` para crear las tablas locales.
+
+### MySQL remoto
+
+Sustituye los valores de `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD` en `.env` por los del alojamiento. Si el servidor restringe el acceso externo, habilita tu IP en el panel del proveedor. Mantén la contraseña en `.env`, que está excluido de Git.
+
+Después de cambiar la configuración, ejecuta `php artisan config:clear` y `php artisan migrate:status` para verificar la conexión y consultar el estado de las migraciones sin aplicarlas.
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
