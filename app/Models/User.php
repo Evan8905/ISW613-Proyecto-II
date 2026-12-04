@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -10,23 +9,37 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+// campos que laravel permite asignar en bloque al crear o actualizar una cuenta
+#[Fillable(['nombre', 'correo', 'password_hash', 'rol_id', 'estado'])]
+// excluye el hash de las representaciones serializadas del usuario
+#[Hidden(['password_hash'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    // identificador del rol administrador en la tabla roles del proyecto
+    public const ADMIN_ROLE_ID = 1;
+
+    // usa la tabla del esquema existente en la conexion configurada en laravel
+    protected $table = 'usuarios';
+
+    // la tabla usuarios carece de created_at y updated_at
+    public $timestamps = false;
+
+    // indica al proveedor de autenticacion donde esta el hash
+    protected $authPasswordName = 'password_hash';
+
+    // la tabla existente carece de una columna para el token de «recordarme»
+    protected $rememberTokenName = null;
+
+    /** convierte el rol y el estado al leerlos y protege las asignaciones del hash desde el modelo */
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password_hash' => 'hashed',
+            'estado' => 'boolean',
+            'rol_id' => 'integer',
         ];
     }
 }
