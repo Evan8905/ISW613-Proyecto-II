@@ -13,9 +13,25 @@ class UsuarioSeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('roles')->insert([
-            ['nombre' => 'Administrador'],
-            ['nombre' => 'Operador'],
+        DB::table('usuarios')->insert([
+            [
+                'rol_id' => 1, 
+                'nombre'=> 'Evan', 
+                'correo'=> 'evan@correoadmin.com', 
+                'password_hash'=> '$2y$10$bF59mlTn2qqiWwnzHGXjTeRi.jketGcwJvSEizZq5EgCmPkZe/opG', 
+                'estado'=> 1, 
+                'intentos_fallidos'=> 0,
+            ],
+
+            [
+                'rol_id' => 1, 
+                'nombre'=> 'Derri', 
+                'correo'=> 'Derri@correoadmin.com', 
+                'password_hash'=> '$2y$10$bF59mlTn2qqiWwnzHGXjTeRi.jketGcwJvSEizZq5EgCmPkZe/opG', 
+                'estado'=> 1, 
+                'intentos_fallidos'=> 0,
+            ],
+
         ]);
     }
 }
