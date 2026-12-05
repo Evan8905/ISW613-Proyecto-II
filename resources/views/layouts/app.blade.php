@@ -3,9 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    {{-- cada vista define su titulo, proyecto ii es el valor por defecto --}}
     <title>@yield('title', 'Proyecto II')</title>
-    {{-- bootstrap se carga una vez desde el cdn, integrity verifica el archivo descargado --}}
     <link
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
         rel="stylesheet"
@@ -13,10 +11,13 @@
         crossorigin="anonymous"
     >
 </head>
-<body>
-    <main class="container py-4">
-        {{-- blade inserta aqui la seccion content de la vista hija --}}
+<body class="d-flex flex-column min-vh-100 bg-body-tertiary">
+    @include('layouts.header')
+
+    <main class="container flex-grow-1 py-4">
         @yield('content')
     </main>
+
+    @include('layouts.footer')
 </body>
 </html>
