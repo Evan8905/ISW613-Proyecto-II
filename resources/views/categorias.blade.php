@@ -1,14 +1,55 @@
-{{-- reutiliza el layout que carga bootstrap --}}
+{{-- reutiliza el layout compartido que carga bootstrap --}}
 @extends('layouts.app')
 
 {{-- define el titulo de la pestaña --}}
 @section('title', 'Categorías')
 
 @section('content')
-    {{-- conserva el encabezado de la primera version --}}
+    {{-- muestra el encabezado del listado --}}
     <h1>Categorías</h1>
     <p>Lista de categorías</p>
     <hr>
+
+    {{-- envia el filtro por nombre a la misma pagina --}}
+    <form method="get" class="mb-3">
+        <label for="filtro" class="form-label">Buscar categorías por nombre</label>
+
+        {{-- conserva el filtro recibido al volver a mostrar la pagina --}}
+        <input type="search" id="filtro" name="filtro"
+               class="form-control mb-2" value="{{ $filtro ?? '' }}">
+
+        <button type="submit" class="btn btn-primary">Buscar en la tabla</button>
+
+        {{-- vuelve a la pagina actual sin los parametros de busqueda --}}
+        <a href="{{ url()->current() }}" class="btn btn-outline-secondary">
+            Mostrar todos
+        </a>
+    </form>
+
+    {{-- muestra el selector cuando la vista recibe las cantidades permitidas --}}
+    @if (!empty($cantidadesPermitidas))
+        <form method="get" class="mb-3">
+            {{-- conserva el filtro al cambiar la cantidad por pagina --}}
+            <input type="hidden" name="filtro" value="{{ $filtro ?? '' }}">
+
+            <label for="cantidad_categorias" class="form-label">
+                Categorías por página
+            </label>
+
+            {{-- genera las opciones recibidas y marca el limite actual --}}
+            <select id="cantidad_categorias" name="cantidad_categorias"
+                    class="form-select w-auto mb-2">
+                @foreach ($cantidadesPermitidas as $opcion)
+                    <option value="{{ $opcion }}"
+                            @selected((string) ($limite ?? '') === (string) $opcion)>
+                        {{ $opcion }}
+                    </option>
+                @endforeach
+            </select>
+
+            <button type="submit" class="btn btn-primary">Seleccionar</button>
+        </form>
+    @endif
 
     {{-- permite desplazar la tabla en pantallas pequeñas --}}
     <div class="table-responsive">
@@ -25,7 +66,7 @@
             </thead>
 
             <tbody>
-                {{-- cada fila usa los datos recibidos en categorias --}}
+                {{-- genera una fila por cada categoria recibida --}}
                 @forelse ($Categorias ?? [] as $categoria)
                     <tr>
                         <td>{{ $categoria['id'] }}</td>
@@ -52,7 +93,7 @@
                         </td>
                     </tr>
                 @empty
-                    {{-- ocupa las cinco columnas cuando no hay registros --}}
+                    {{-- muestra el mensaje de lista vacia en las cinco columnas --}}
                     <tr>
                         <td colspan="5">No se encontraron categorías.</td>
                     </tr>
