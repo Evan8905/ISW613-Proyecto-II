@@ -20,7 +20,7 @@
 
         <div class="collapse navbar-collapse" id="navbarPrincipal">
 
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
 
                 @can('gestionar-usuarios')
                     <li class="nav-item">
