@@ -1,6 +1,75 @@
-<nav class="navbar navbar-dark bg-primary" aria-label="Navegación principal">
-    <div class="container">
-        <a class="navbar-brand" href="{{ route('dashboard') }}">Préstamos UTN</a>
-        <a class="nav-link text-white py-2" @if (request()->routeIs('dashboard')) aria-current="page" @endif href="{{ route('dashboard') }}">Inicio</a>
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary"
+     aria-label="Navegación principal">
+
+    <div class="container-fluid">
+
+        <a class="navbar-brand" href="{{ route('dashboard') }}">
+            SIGEL
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarPrincipal"
+                aria-controls="navbarPrincipal"
+                aria-expanded="false"
+                aria-label="Abrir menú">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarPrincipal">
+
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
+
+                @can('gestionar-usuarios')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('usuarios.*') ? 'active' : '' }}"
+                           href="{{ route('usuarios.index') }}">
+                            Usuarios
+                        </a>
+                    </li>
+                @endcan
+
+                <li class="nav-item">
+                    <a class="nav-link disabled">Categorías</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link disabled">Equipos</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link disabled">Préstamos</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link disabled">Reportes</a>
+                </li>
+
+            </ul>
+
+            @auth
+
+                <span class="navbar-text text-white me-3">
+                    {{ Auth::user()->nombre }}
+                </span>
+
+                <form method="POST" action="{{ route('logout') }}">
+
+                    @csrf
+
+                    <button type="submit"
+                            class="btn btn-outline-light">
+                        Cerrar sesión
+                    </button>
+
+                </form>
+
+            @endauth
+
+        </div>
+
     </div>
+
 </nav>

@@ -28,7 +28,7 @@ class AuthController extends Controller
 
         // Limitar los intentos de autenticación
         $key = Str::lower($request->correo).'|'.$request->ip();
-
+        // Se establece un ratelimiter de 5 intentos, despues de eso el sistema se bloquea 60 segundos
         if (RateLimiter::tooManyAttempts($key, 5)) {
             return back()->withErrors([
                 'correo' => 'Demasiados intentos. Intente nuevamente en '
@@ -41,7 +41,8 @@ class AuthController extends Controller
 
         // Validar credenciales
         if (!$user || !Hash::check($request->password, $user->password_hash)) {
-
+            //RateLimiter es una funcionalidad nativa de laravel que combina ip y el correo del usuario que estamos usando, 
+            //De momento si el usuario ingresa 5 veces mal sus credenciales se bloquea por 60 segundos
             RateLimiter::hit($key, 60);
 
             if ($user) {
@@ -72,7 +73,7 @@ class AuthController extends Controller
         // Regenerar la sesión por seguridad
         $request->session()->regenerate();
 
-        // Redireccionar al dashboard
+        // Redireccionar al home
         return redirect()->intended(route('dashboard'));
     }
 

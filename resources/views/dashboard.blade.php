@@ -1,3 +1,261 @@
-<div>
-    <!-- It always seems impossible until it is done. - Nelson Mandela -->
-</div>
+
+@extends('layouts.app')
+
+@section('title', 'Dashboard | SIGEL')
+
+@section('styles')
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body {
+            background-color: #f5f7fa;
+        }
+
+        .welcome-panel {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 35px;
+        }
+
+        .welcome-label {
+            color: #0d6efd;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .quick-access-card {
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 25px;
+            height: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .quick-access-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        .module-icon {
+            width: 55px;
+            height: 55px;
+            background-color: #eaf2ff;
+            color: #0d6efd;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            margin-bottom: 20px;
+        }
+
+        .module-title {
+            font-size: 19px;
+            font-weight: 600;
+            color: #212529;
+        }
+
+        .module-description {
+            color: #6c757d;
+            font-size: 14px;
+            min-height: 45px;
+        }
+
+        .module-link {
+            color: #0d6efd;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .module-link:hover {
+            color: #084298;
+        }
+    </style>
+@endsection
+
+@section('content')
+
+    <main class="container py-5">
+
+        {{-- Panel de bienvenida --}}
+        <section class="welcome-panel mb-5">
+
+            <p class="welcome-label mb-3">
+                SISTEMA DE GESTIÓN DE EQUIPOS Y PRÉSTAMOS
+            </p>
+
+            <h1 class="fw-bold mb-3">
+                ¡Bienvenido, {{ Auth::user()->nombre }}!
+            </h1>
+
+            <h5 class="text-secondary mb-2">
+                ¿Qué deseas hacer hoy?
+            </h5>
+
+            <p class="text-muted mb-0">
+                Selecciona una de las opciones para comenzar a trabajar.
+            </p>
+
+        </section>
+
+        {{-- Accesos rápidos --}}
+        <section>
+
+            <h4 class="fw-bold mb-4">Accesos rápidos</h4>
+
+            <div class="row g-4">
+
+                {{-- Usuarios --}}
+                @can('gestionar-usuarios')
+                    <div class="col-12 col-md-6 col-lg-4">
+
+                        <div class="quick-access-card">
+
+                            <div class="module-icon">
+                                <i class="bi bi-people"></i>
+                            </div>
+
+                            <h2 class="module-title">Usuarios</h2>
+
+                            <p class="module-description">
+                                Administra los usuarios del sistema.
+                            </p>
+
+                            <a href="{{ route('usuarios.index') }}"
+                               class="module-link">
+                                Acceder
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+
+                        </div>
+
+                    </div>
+                @endcan
+
+                {{-- Categorías --}}
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <div class="quick-access-card">
+
+                        <div class="module-icon">
+                            <i class="bi bi-folder"></i>
+                        </div>
+
+                        <h2 class="module-title">Categorías</h2>
+
+                        <p class="module-description">
+                            Organiza las categorías de equipos.
+                        </p>
+
+                        <span class="text-muted small">
+                            Próximamente
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {{-- Equipos --}}
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <div class="quick-access-card">
+
+                        <div class="module-icon">
+                            <i class="bi bi-pc-display"></i>
+                        </div>
+
+                        <h2 class="module-title">Equipos</h2>
+
+                        <p class="module-description">
+                            Consulta y administra los equipos.
+                        </p>
+
+                        <span class="text-muted small">
+                            Próximamente
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {{-- Nuevo préstamo --}}
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <div class="quick-access-card">
+
+                        <div class="module-icon">
+                            <i class="bi bi-clipboard-plus"></i>
+                        </div>
+
+                        <h2 class="module-title">Nuevo préstamo</h2>
+
+                        <p class="module-description">
+                            Registra un nuevo préstamo de equipos.
+                        </p>
+
+                        <span class="text-muted small">
+                            Próximamente
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {{-- Préstamos --}}
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <div class="quick-access-card">
+
+                        <div class="module-icon">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+
+                        <h2 class="module-title">Préstamos</h2>
+
+                        <p class="module-description">
+                            Consulta y gestiona los préstamos registrados.
+                        </p>
+
+                        <span class="text-muted small">
+                            Próximamente
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {{-- Reportes --}}
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <div class="quick-access-card">
+
+                        <div class="module-icon">
+                            <i class="bi bi-bar-chart"></i>
+                        </div>
+
+                        <h2 class="module-title">Reportes</h2>
+
+                        <p class="module-description">
+                            Consulta los reportes del sistema.
+                        </p>
+
+                        <span class="text-muted small">
+                            Próximamente
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+@endsection

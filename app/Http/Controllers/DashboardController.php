@@ -5,28 +5,28 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-class HomeController extends Controller
+class DashboardController extends Controller
 {
     public function index(Request $request)
     {
-        // usa el id guardado en la sesion de laravel
+        // Obtiene el usuario autenticado
         $usuario = $request->user();
 
         if ($usuario === null) {
-            return view('home', ['rolActual' => null]);
+            return redirect()->route('login');
         }
 
-        // consulta el rol vigente para que un cambio de rol se refleje en el inicio
+        // Consulta el rol vigente del usuario
         $rolActual = $this->obtenerRolActual((int) $usuario->id);
 
         if ($rolActual === false) {
             abort(403, 'Acceso denegado');
         }
 
-        return view('home', ['rolActual' => $rolActual]);
+        return view('dashboard', ['rolActual' => $rolActual]);
     }
 
-    // devuelve el rol de una cuenta activa, falso si no existe o esta inactiva
+    // Devuelve el rol de una cuenta activa
     private function obtenerRolActual(int $id): int|false
     {
         $rol = DB::scalar(
