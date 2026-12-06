@@ -72,8 +72,8 @@ class AuthController extends Controller
         // Regenerar la sesión por seguridad
         $request->session()->regenerate();
 
-        // Redireccionar al dashboard
-        return redirect()->intended(route('dashboard'));
+        // Redireccionar al home
+        return redirect()->intended(route('home'));
     }
 
     // Cerrar sesión
