@@ -1,12 +1,6 @@
 <?php
 
-
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\UsuarioController;
-use Illuminate\Support\Facades\Route;
-
-Route::get('/', [HomeController::class, 'index'])->name('home');
-=======
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -31,9 +25,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
 
     // Pantalla principal del sistema
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard');
 
     // Cerrar sesión
     Route::post('/logout', [AuthController::class, 'logout'])
