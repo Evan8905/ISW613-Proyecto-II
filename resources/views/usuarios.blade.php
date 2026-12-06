@@ -4,7 +4,7 @@
 @section('title', 'Gestión de usuarios')
 
 @section('content')
-    <h1>Gestión de usuarios</h1>
+    <h1 class="h3 mb-4">Gestión de usuarios</h1>
 
     {{-- muestra el aviso de exito de la ultima accion despues de la redireccion --}}
     @if (session('status'))
@@ -44,8 +44,8 @@
     </form>
 
     {{-- muestra la pagina actual de usuarios, los enlaces seleccionan una cuenta por id --}}
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
+    <div class="table-responsive bg-white border rounded shadow-sm mb-3">
+        <table class="table table-striped table-hover align-middle mb-0">
             <thead>
                 <tr>
                     <th scope="col">ID</th>
@@ -104,8 +104,8 @@
     </form>
 
     {{-- en modo edicion se precargan los datos, old() recupera los valores enviados si falla la validacion --}}
-    <section id="formulario" class="mb-4">
-        <h2>{{ $editing ? 'Editar usuario' : 'Crear usuario' }}</h2>
+    <section id="formulario" class="bg-white border rounded shadow-sm p-4 mb-4">
+        <h2 class="h5 mb-3">{{ $editing ? 'Editar usuario' : 'Crear usuario' }}</h2>
         <form method="post" action="{{ route('usuarios.procesar') }}">
             {{-- csrf protege el envio y accion indica que operacion ejecutar --}}
             @csrf
@@ -161,8 +161,8 @@
 
     {{-- la confirmacion aparece para una cuenta activa distinta de la cuenta de la sesion --}}
     @if ($editing?->estado && ! auth()->user()->is($editing))
-        <section id="desactivar" class="mb-4">
-            <h2>Desactivar usuario</h2>
+        <section id="desactivar" class="bg-white border rounded shadow-sm p-4 mb-4">
+            <h2 class="h5 mb-3">Desactivar usuario</h2>
             <p>¿Quieres desactivar a {{ $editing->nombre }} ({{ $editing->correo }})?</p>
             <form method="post" action="{{ route('usuarios.procesar') }}">
                 @csrf
