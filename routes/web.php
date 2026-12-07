@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CategoriaController;
 
 // Ruta principal
 Route::get('/', function () {
@@ -33,7 +34,9 @@ Route::middleware('auth')->group(function () {
         ->name('logout');
 
     //Futura Gestion de categorias
-    Route::view('/categorias', 'categorias')->name('categorias.index');
+    Route::get('/categorias', [CategoriaController::class, 'index'])->middleware('can:gestionar-categorias')
+        ->name('categorias.index');
+
 
     // Gestión de usuarios
     Route::middleware('can:gestionar-usuarios')->group(function () {
