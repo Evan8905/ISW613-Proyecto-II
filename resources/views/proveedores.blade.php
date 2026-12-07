@@ -2,42 +2,42 @@
 @extends('layouts.app')
 
 {{-- define el titulo de la pestaña --}}
-@section('title', 'Categorías')
+@section('title', 'Proveedores')
 
 @section('content')
     {{-- muestra el encabezado del listado --}}
-    <h1>Categorías</h1>
-    <p>Lista de categorías</p>
+    <h1>Proveedores</h1>
+    <p>Lista de proveedores de equipos</p>
     <hr>
 
     {{-- envia el filtro por nombre a la misma pagina --}}
     <form method="get" class="mb-3">
-        <label for="filtro" class="form-label">Buscar categorías por nombre</label>
+        <label for="filtro" class="form-label">Buscar proveedores por nombre</label>
 
-        {{-- conserva el filtro recibido al volver a mostrar la pagina --}}
+        {{-- conserva el texto de la busqueda anterior --}}
         <input type="search" id="filtro" name="filtro"
                class="form-control mb-2" value="{{ $filtro ?? '' }}">
 
         <button type="submit" class="btn btn-primary">Buscar en la tabla</button>
 
-        {{-- vuelve a la pagina actual sin los parametros de busqueda --}}
+        {{-- abre la pagina sin los parametros de busqueda --}}
         <a href="{{ url()->current() }}" class="btn btn-outline-secondary">
             Mostrar todos
         </a>
     </form>
 
-    {{-- muestra el selector cuando la vista recibe las cantidades permitidas --}}
+    {{-- muestra el selector cuando se reciben las cantidades permitidas --}}
     @if (!empty($cantidadesPermitidas))
         <form method="get" class="mb-3">
             {{-- conserva el filtro al cambiar la cantidad por pagina --}}
             <input type="hidden" name="filtro" value="{{ $filtro ?? '' }}">
 
-            <label for="cantidad_categorias" class="form-label">
-                Categorías por página
+            <label for="cantidad_proveedores" class="form-label">
+                Proveedores por página
             </label>
 
             {{-- genera las opciones recibidas y marca el limite actual --}}
-            <select id="cantidad_categorias" name="cantidad_categorias"
+            <select id="cantidad_proveedores" name="cantidad_proveedores"
                     class="form-select w-auto mb-2">
                 @foreach ($cantidadesPermitidas as $opcion)
                     <option value="{{ $opcion }}"
@@ -54,51 +54,31 @@
     {{-- permite desplazar la tabla en pantallas pequeñas --}}
     <div class="table-responsive">
         <table class="table table-striped align-middle">
-            {{-- conserva las columnas del proyecto uno --}}
+            {{-- muestra los campos del enunciado --}}
             <thead>
                 <tr>
-                    <th scope="col">ID</th>
                     <th scope="col">Nombre</th>
-                    <th scope="col">Días máximos de préstamo</th>
-                    <th scope="col">Estado</th>
-                    <th scope="col">Acciones</th>
+                    <th scope="col">Información de contacto</th>
+                    <th scope="col">Información general</th>
                 </tr>
             </thead>
 
             <tbody>
-                {{-- genera una fila por cada categoria recibida --}}
-                @forelse ($Categorias ?? [] as $categoria)
+                {{-- genera una fila por cada proveedor recibido --}}
+                @forelse ($Proveedores ?? [] as $proveedor)
                     <tr>
-                        <td>{{ $categoria['id'] }}</td>
-                        <td>{{ $categoria['nombre'] }}</td>
-                        <td>{{ $categoria['dias_max_prestamo'] }}</td>
-
-                        {{-- muestra el texto que corresponde al estado del registro --}}
-                        <td>
-                            @if ((int) $categoria['active'] === 1)
-                                Activo
-                            @else
-                                Inactivo
-                            @endif
-                        </td>
-
-                        {{-- los botones se conectaran en una version posterior --}}
-                        <td>
-                            <button type="button" class="btn btn-sm btn-warning" disabled>
-                                Editar
-                            </button>
-                            <button type="button" class="btn btn-sm btn-danger" disabled>
-                                Eliminar
-                            </button>
-                        </td>
+                        <td>{{ $proveedor['nombre'] }}</td>
+                        <td>{{ $proveedor['contacto'] }}</td>
+                        <td>{{ $proveedor['informacion_general'] }}</td>
                     </tr>
                 @empty
-                    {{-- muestra el mensaje de lista vacia en las cinco columnas --}}
+                    {{-- muestra el estado vacio cuando no se reciben proveedores --}}
                     <tr>
-                        <td colspan="5">No se encontraron categorías.</td>
+                        <td colspan="3">No se encontraron proveedores.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
+    
 @endsection
