@@ -32,7 +32,8 @@
                 @endcan
 
                 <li class="nav-item">
-                    <a class="nav-link disabled">Categorías</a>
+                    <a class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}"
+                           href="{{ route('categorias.index') }}">Categorías</a>
                 </li>
 
                 <li class="nav-item">
