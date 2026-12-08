@@ -48,6 +48,11 @@
             </form>
         @endif
 
+        {{-- abre el formulario de creacion debajo de la tabla --}}
+        <a class="btn btn-primary mb-3" href="{{ route('categorias.index', ['nuevo' => 1]) }}#crear">
+            Nueva categoría
+        </a>
+
         {{-- permite desplazar la tabla en pantallas pequeñas --}}
         <div class="table-responsive bg-white border rounded shadow-sm mb-3">
             <table class="table table-striped table-hover align-middle mb-0">
@@ -72,7 +77,7 @@
 
                             {{-- muestra el texto que corresponde al estado del registro --}}
                             <td>
-                                @if ((int) $categoria['active'] === 1)
+                                @if ($categoria['eliminado_en'] === null)
                                     Activo
                                 @else
                                     Inactivo
@@ -106,9 +111,9 @@
             {{-- conserva el filtro al retroceder --}}
             @if ($pagina > 1)
                 <a href="{{ url()->query(url()->current(), [
-                'pagina' => $pagina - 1,
-                'filtro' => $filtro ?? '',
-            ]) }}">
+            'pagina' => $pagina - 1,
+            'filtro' => $filtro ?? '',
+        ]) }}">
                     Anterior
                 </a>
             @endif
@@ -118,13 +123,50 @@
             {{-- conserva el filtro al avanzar --}}
             @if ($pagina < $totalPaginas)
                 <a href="{{ url()->query(url()->current(), [
-                'pagina' => $pagina + 1,
-                'filtro' => $filtro ?? '',
-            ]) }}">
+            'pagina' => $pagina + 1,
+            'filtro' => $filtro ?? '',
+        ]) }}">
                     Siguiente
                 </a>
             @endif
         </nav>
+    @endif
+
+    @if (session('status'))
+        <p class="alert alert-success" role="status">{{ session('status') }}</p>
+    @endif
+
+    {{-- muestra el formulario cuando se pulsa nueva categoria --}}
+    @if ($mostrar)
+        <section id="crear" class="bg-white border rounded shadow-sm p-4 mb-4">
+            <h2 class="h5 mb-3">Crear categoría</h2>
+
+            <form method="post" action="{{ route('categorias.procesar') }}">
+                @csrf
+                <input type="hidden" name="accion" value="crear">
+
+                <div class="mb-3">
+                    <label for="crear_nombre" class="form-label">Nombre</label>
+                    <input id="crear_nombre" name="nombre" class="form-control"
+                           maxlength="50" value="{{ old('nombre') }}" required>
+                    @error('nombre')
+                        <p class="text-danger mb-0">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label for="crear_dias" class="form-label">Días máximos de préstamo</label>
+                    <input id="crear_dias" name="dias_max_prestamo" type="number"
+                           class="form-control" min="1" max="2147483647" step="1"
+                           value="{{ old('dias_max_prestamo') }}" required>
+                    @error('dias_max_prestamo')
+                        <p class="text-danger mb-0">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <button type="submit" class="btn btn-primary">Crear categoría</button>
+            </form>
+        </section>
     @endif
 
 @endsection

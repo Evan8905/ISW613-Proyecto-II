@@ -33,9 +33,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-    //Futura Gestion de categorias
+    //Gestion de categorias
+    //Se con le metodo GET
     Route::get('/categorias', [CategoriaController::class, 'index'])->middleware('can:gestionar-categorias')
         ->name('categorias.index');
+    //Se maneja con el Metodo POST
+     Route::post('/categorias', [CategoriaController::class, 'procesar'])
+        ->middleware('can:gestionar-categorias')
+        ->name('categorias.procesar');
 
 
     // Gestión de usuarios
