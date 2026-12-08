@@ -12,7 +12,7 @@ return new class extends Migration
             $table->integer('id')->autoIncrement();
             $table->string('nombre', 100)->unique();
             $table->integer('dias_max_prestamo');
-            $table->unsignedInteger('eliminado_en')->nullable();
+            $table->dateTime('eliminado_en')->nullable();
 
         });
     }
