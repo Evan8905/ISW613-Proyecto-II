@@ -80,4 +80,8 @@
             </tbody>
         </table>
     </div>
+<<<<<<< HEAD
+=======
+    
+>>>>>>> DEV
 @endsection
