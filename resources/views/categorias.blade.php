@@ -84,14 +84,21 @@
                                 @endif
                             </td>
 
-                            {{-- los botones se conectaran en una version posterior --}}
+                            {{-- esto es nuevo, editar carga el formulario y desactivar envia el id por post --}}
                             <td>
-                                <button type="button" class="btn btn-sm btn-outline-primary" disabled>
+                                <a class="btn btn-sm btn-outline-primary"
+                                   href="{{ route('categorias.index', ['editar' => $categoria['id'], 'filtro' => $filtro, 'pagina' => $pagina]) }}#crear">
                                     Editar
-                                </button>
-                                <button type="button" class="btn btn-sm btn-outline-danger" disabled>
-                                    Eliminar
-                                </button>
+                                </a>
+                                <form method="post" action="{{ route('categorias.procesar') }}" class="d-inline"
+                                      onsubmit="return confirm('¿Desactivar esta categoría?')">
+                                    @csrf
+                                    <input type="hidden" name="accion" value="eliminar">
+                                    <input type="hidden" name="id" value="{{ $categoria['id'] }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        Desactivar
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     @empty
@@ -136,19 +143,28 @@
         <p class="alert alert-success" role="status">{{ session('status') }}</p>
     @endif
 
-    {{-- muestra el formulario cuando se pulsa nueva categoria --}}
-    @if ($mostrar)
+    @error('id')
+        <p class="alert alert-danger" role="alert">{{ $message }}</p>
+    @enderror
+
+    {{-- esto es nuevo, el mismo formulario sirve para crear o editar una categoria --}}
+    @if ($mostrar || $categoriaEditar)
         <section id="crear" class="bg-white border rounded shadow-sm p-4 mb-4">
-            <h2 class="h5 mb-3">Crear categoría</h2>
+            <h2 class="h5 mb-3">{{ $categoriaEditar ? 'Editar categoría' : 'Crear categoría' }}</h2>
 
             <form method="post" action="{{ route('categorias.procesar') }}">
                 @csrf
-                <input type="hidden" name="accion" value="crear">
+                @if ($categoriaEditar)
+                    <input type="hidden" name="accion" value="actualizar">
+                    <input type="hidden" name="id" value="{{ $categoriaEditar->id }}">
+                @else
+                    <input type="hidden" name="accion" value="crear">
+                @endif
 
                 <div class="mb-3">
                     <label for="crear_nombre" class="form-label">Nombre</label>
                     <input id="crear_nombre" name="nombre" class="form-control"
-                           maxlength="50" value="{{ old('nombre') }}" required>
+                           maxlength="50" value="{{ old('nombre', $categoriaEditar?->nombre) }}" required>
                     @error('nombre')
                         <p class="text-danger mb-0">{{ $message }}</p>
                     @enderror
@@ -157,14 +173,17 @@
                 <div class="mb-3">
                     <label for="crear_dias" class="form-label">Días máximos de préstamo</label>
                     <input id="crear_dias" name="dias_max_prestamo" type="number"
-                           class="form-control" min="1" max="2147483647" step="1"
-                           value="{{ old('dias_max_prestamo') }}" required>
+                           class="form-control" min="1" step="1"
+                           value="{{ old('dias_max_prestamo', $categoriaEditar?->dias_max_prestamo) }}" required>
                     @error('dias_max_prestamo')
                         <p class="text-danger mb-0">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <button type="submit" class="btn btn-primary">Crear categoría</button>
+                <button type="submit" class="btn btn-primary">
+                    {{ $categoriaEditar ? 'Guardar cambios' : 'Crear categoría' }}
+                </button>
+                <a class="btn btn-link" href="{{ route('categorias.index') }}">Cancelar</a>
             </form>
         </section>
     @endif

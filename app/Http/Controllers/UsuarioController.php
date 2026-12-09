@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Bitacora;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -15,6 +16,9 @@ use Illuminate\Validation\ValidationException;
 // gestiona las cuentas del esquema existente, las rutas verifican el permiso de administrador
 class UsuarioController extends Controller
 {
+    // esto es nuevo, comparte la escritura de bitacora entre usuarios y categorias
+    public function __construct(private Bitacora $bitacora) { }
+
     // opciones de paginacion que tambien acepta el formulario
     private const CANTIDADES = [5, 10, 20];
 
@@ -146,7 +150,7 @@ class UsuarioController extends Controller
                 $id = (int) DB::connection()->getPdo()->lastInsertId();
 
                 $despues = DB::table('usuarios')->where('id', $id)->first(self::CAMPOS);
-                $this->registrarBitacora($request, 'crear', $id, null, $despues);
+                $this->bitacora->registrar($request->user()->id, 'crear', 'usuarios', $id, null, $despues);
             });
         } catch (UniqueConstraintViolationException) {
             // el indice unico tambien protege cuando dos solicitudes intentan guardar el mismo correo
@@ -180,7 +184,7 @@ class UsuarioController extends Controller
                     $datos + ['id' => $usuario->id]
                 );
                 $despues = DB::table('usuarios')->where('id', $usuario->id)->first(self::CAMPOS);
-                $this->registrarBitacora($request, 'actualizar', $usuario->id, $antes, $despues);
+                $this->bitacora->registrar($request->user()->id, 'actualizar', 'usuarios', $usuario->id, $antes, $despues);
             });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['correo' => 'El correo ya está registrado.']);
@@ -208,24 +212,9 @@ class UsuarioController extends Controller
             DB::update('UPDATE usuarios SET estado = 0 WHERE id = :id', ['id' => $usuario->id]);
             $despues = clone $antes;
             $despues->estado = 0;
-            $this->registrarBitacora($request, 'eliminar', $usuario->id, $antes, $despues);
+            $this->bitacora->registrar($request->user()->id, 'eliminar', 'usuarios', $usuario->id, $antes, $despues);
         });
 
         return to_route('usuarios.index')->with('status', 'Usuario desactivado.');
-    }
-
-    /** guarda el autor y las versiones anterior y posterior, el esquema remoto carece de columna ip */
-    private function registrarBitacora(Request $request, string $accion, int $id, ?object $antes, object $despues): void
-    {
-        // los estados recibidos contienen solo campos, una creacion no tiene estado anterior
-        DB::table('bitacora')->insert([
-            'usuario_id' => $request->user()->id,
-            'accion' => $accion,
-            'entidad' => 'usuarios',
-            'entidad_id' => $id,
-            'valores_antes' => $antes === null ? null : json_encode($antes, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR),
-            'valores_despues' => json_encode($despues, JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR),
-            'creado_en' => now(),
-        ]);
     }
 }
