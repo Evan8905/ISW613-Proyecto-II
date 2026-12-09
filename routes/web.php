@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CategoriaController;
 
 // Ruta principal
 Route::get('/', function () {
@@ -31,6 +32,16 @@ Route::middleware('auth')->group(function () {
     // Cerrar sesión
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
+
+    //Gestion de categorias
+    //Se con le metodo GET
+    Route::get('/categorias', [CategoriaController::class, 'index'])->middleware('can:gestionar-categorias')
+        ->name('categorias.index');
+    //Se maneja con el Metodo POST
+     Route::post('/categorias', [CategoriaController::class, 'procesar'])
+        ->middleware('can:gestionar-categorias')
+        ->name('categorias.procesar');
+
 
     // Gestión de usuarios
     Route::middleware('can:gestionar-usuarios')->group(function () {

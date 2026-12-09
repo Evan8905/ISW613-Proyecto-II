@@ -22,6 +22,13 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // equivale a la comprobacion de administrador activo del proyecto i
-        Gate::define('gestionar-usuarios', fn (User $user): bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID);
+        Gate::define('gestionar-usuarios', fn(User $user): bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID);
+
+        Gate::define(
+            'gestionar-categorias',
+            fn(User $user): bool =>
+                $user->estado && $user->rol_id === User::ADMIN_ROLE_ID
+        );
+
     }
 }
