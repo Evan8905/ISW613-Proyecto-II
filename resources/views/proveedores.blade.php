@@ -15,8 +15,7 @@
         <label for="filtro" class="form-label">Buscar proveedores por nombre</label>
 
         {{-- conserva el texto de la busqueda anterior --}}
-        <input type="search" id="filtro" name="filtro"
-               class="form-control mb-2" value="{{ $filtro ?? '' }}">
+        <input type="search" id="filtro" name="filtro" class="form-control mb-2" value="{{ $filtro ?? '' }}">
 
         <button type="submit" class="btn btn-primary">Buscar en la tabla</button>
 
@@ -37,11 +36,9 @@
             </label>
 
             {{-- genera las opciones recibidas y marca el limite actual --}}
-            <select id="cantidad_proveedores" name="cantidad_proveedores"
-                    class="form-select w-auto mb-2">
+            <select id="cantidad_proveedores" name="cantidad_proveedores" class="form-select w-auto mb-2">
                 @foreach ($cantidadesPermitidas as $opcion)
-                    <option value="{{ $opcion }}"
-                            @selected((string) ($limite ?? '') === (string) $opcion)>
+                    <option value="{{ $opcion }}" @selected((string) ($limite ?? '') === (string) $opcion)>
                         {{ $opcion }}
                     </option>
                 @endforeach
@@ -51,10 +48,10 @@
         </form>
     @endif
 
-      {{-- abre el formulario de creacion debajo de la tabla --}}
-        <a class="btn btn-primary mb-3" href="{{ route('proveedores.index', ['nuevo' => 1]) }}#crear">
-            Nuevo proveedor
-        </a>
+    {{-- abre el formulario de creacion debajo de la tabla --}}
+    <a class="btn btn-primary mb-3" href="{{ route('proveedores.index', ['nuevo' => 1]) }}#crear">
+        Nuevo proveedor
+    </a>
 
     {{-- permite desplazar la tabla en pantallas pequeñas --}}
     <div class="table-responsive">
@@ -93,7 +90,7 @@
         <p class="alert alert-success" role="status">{{ session('status') }}</p>
     @endif
 
-     {{-- esto es nuevo, el mismo formulario sirve para crear o editar una categoria --}}
+    {{-- esto es nuevo, el mismo formulario sirve para crear o editar una proveedor --}}
     @if ($mostrar || $proveedorEditar)
         <section id="crear" class="bg-white border rounded shadow-sm p-4 mb-4">
             <h2 class="h5 mb-3">{{ $proveedorEditar ? 'Editar proveedor' : 'Crear proveedor' }}</h2>
@@ -109,27 +106,29 @@
 
                 <div class="mb-3">
                     <label for="crear_nombre" class="form-label">Nombre</label>
-                    <input id="crear_nombre" name="nombre" class="form-control"
-                           maxlength="50" value="{{ old('nombre', $proveedorEditar?->nombre) }}" required>
+                    <input id="crear_nombre" name="nombre" class="form-control" maxlength="150"
+                        value="{{ old('nombre', $proveedorEditar?->nombre) }}" required>
                     @error('nombre')
                         <p class="text-danger mb-0">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div class="mb-3">
-                    <label for="crear_dias" class="form-label">Días máximos de préstamo</label>
-                    <input id="crear_dias" name="dias_max_prestamo" type="number"
-                           class="form-control" min="1" step="1"
-                           value="{{ old('dias_max_prestamo', $categoriaEditar?->dias_max_prestamo) }}" required>
-                    @error('dias_max_prestamo')
-                        <p class="text-danger mb-0">{{ $message }}</p>
-                    @enderror
+                    <label for="contacto" class="form-label">Contacto</label>
+                    <input id="contacto" name="contacto" class="form-control" maxlength="255"
+                        value="{{ old('contacto', $proveedorEditar?->contacto) }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="informacion_general" class="form-label">Información general</label>
+                    <textarea id="informacion_general" name="informacion_general" class="form-control"
+                        rows="3">{{ old('informacion_general', $proveedorEditar?->informacion_general) }}</textarea>
                 </div>
 
                 <button type="submit" class="btn btn-primary">
-                    {{ $categoriaEditar ? 'Guardar cambios' : 'Crear categoría' }}
+                    {{ $proveedorEditar ? 'Guardar cambios' : 'Crear proveedor' }}
                 </button>
-                <a class="btn btn-link" href="{{ route('categorias.index') }}">Cancelar</a>
+                <a class="btn btn-link" href="{{ route('proveedores.index') }}">Cancelar</a>
             </form>
         </section>
     @endif
