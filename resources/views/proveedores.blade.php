@@ -51,6 +51,11 @@
         </form>
     @endif
 
+      {{-- abre el formulario de creacion debajo de la tabla --}}
+        <a class="btn btn-primary mb-3" href="{{ route('proveedores.index', ['nuevo' => 1]) }}#crear">
+            Nuevo proveedor
+        </a>
+
     {{-- permite desplazar la tabla en pantallas pequeñas --}}
     <div class="table-responsive">
         <table class="table table-striped align-middle">
@@ -62,6 +67,8 @@
                     <th scope="col">Información general</th>
                 </tr>
             </thead>
+
+
 
             <tbody>
                 {{-- genera una fila por cada proveedor recibido --}}
@@ -80,8 +87,51 @@
             </tbody>
         </table>
     </div>
-<<<<<<< HEAD
-=======
-    
->>>>>>> DEV
+
+    {{-- mostrara el mensaje que envia el controlador despues de guardar --}}
+    @if (session('status'))
+        <p class="alert alert-success" role="status">{{ session('status') }}</p>
+    @endif
+
+     {{-- esto es nuevo, el mismo formulario sirve para crear o editar una categoria --}}
+    @if ($mostrar || $proveedorEditar)
+        <section id="crear" class="bg-white border rounded shadow-sm p-4 mb-4">
+            <h2 class="h5 mb-3">{{ $proveedorEditar ? 'Editar proveedor' : 'Crear proveedor' }}</h2>
+
+            <form method="post" action="{{ route('proveedores.procesar') }}">
+                @csrf
+                @if ($proveedorEditar)
+                    <input type="hidden" name="accion" value="actualizar">
+                    <input type="hidden" name="id" value="{{ $proveedorEditar->id }}">
+                @else
+                    <input type="hidden" name="accion" value="crear">
+                @endif
+
+                <div class="mb-3">
+                    <label for="crear_nombre" class="form-label">Nombre</label>
+                    <input id="crear_nombre" name="nombre" class="form-control"
+                           maxlength="50" value="{{ old('nombre', $proveedorEditar?->nombre) }}" required>
+                    @error('nombre')
+                        <p class="text-danger mb-0">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label for="crear_dias" class="form-label">Días máximos de préstamo</label>
+                    <input id="crear_dias" name="dias_max_prestamo" type="number"
+                           class="form-control" min="1" step="1"
+                           value="{{ old('dias_max_prestamo', $categoriaEditar?->dias_max_prestamo) }}" required>
+                    @error('dias_max_prestamo')
+                        <p class="text-danger mb-0">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    {{ $categoriaEditar ? 'Guardar cambios' : 'Crear categoría' }}
+                </button>
+                <a class="btn btn-link" href="{{ route('categorias.index') }}">Cancelar</a>
+            </form>
+        </section>
+    @endif
+
 @endsection

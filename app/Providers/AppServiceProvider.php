@@ -19,11 +19,17 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Bootstrap any application services.
      */
+
+
+    //define los permisos cuando laravel inicia la aplicacion
     public function boot(): void
     {
-        // equivale a la comprobacion de administrador activo del proyecto i
+        //permite gestionar usuarios solo a un administrador activo
+        //equivale a la comprobacion de administrador activo del proyecto i
         Gate::define('gestionar-usuarios', fn(User $user): bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID);
 
+         // define el permiso que comprueban las rutas de categorias
+        // laravel pasa el usuario de la sesion y la regla comprueba su estado y rol
         Gate::define(
             'gestionar-categorias',
             fn(User $user): bool =>

@@ -42,6 +42,15 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:gestionar-categorias')
         ->name('categorias.procesar');
 
+    //Gestion de proveedores
+    //se maneja con el metodo GET
+    Route::get('/proveedores', [CategoriaController::class,''])->middleware('can:gestionar-proveedores')
+        ->name('proveedores.index');
+    //Se maneja con el Metodo POST
+     Route::post('/proveedores', [CategoriaController::class,''])->middleware('can:gestionar-proveedores')
+        ->middleware('can:gestionar-proveedores')
+        ->name('proveedores.procesar');
+
 
     // Gestión de usuarios
     Route::middleware('can:gestionar-usuarios')->group(function () {
