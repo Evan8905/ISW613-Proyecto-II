@@ -10,18 +10,6 @@ return new class extends Migration
     {
         Schema::create('bitacora', function (Blueprint $table) {
 
-// CREATE TABLE bitacora (
-//     id INT PRIMARY KEY NOT NULL AUTO_INCREMENT,
-//     usuario_id INT NOT NULL,
-//     accion VARCHAR(100) NOT NULL,
-//     entidad VARCHAR (100) NOT NULL,
-//     entidad_id INT NULL,
-//     valores_antes JSON NULL,
-//     valores_despues JSON NULL,
-//     creado_en DATETIME NOT NULL,
-
-//     FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
-// );
             $table->integer('id')->autoIncrement();
             $table->integer('usuario_id');
             $table->string('accion', 100);
