@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 // campos que laravel permite asignar en bloque al crear o actualizar una cuenta
 #[Fillable(['nombre', 'correo', 'password_hash', 'rol_id', 'estado'])]
 // excluye el hash de las representaciones serializadas del usuario
-#[Hidden(['password_hash'])]
+#[Hidden(['password_hash', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -30,8 +30,8 @@ class User extends Authenticatable
     // indica al proveedor de autenticacion donde esta el hash
     protected $authPasswordName = 'password_hash';
 
-    // la tabla existente carece de una columna para el token de «recordarme»
-    protected $rememberTokenName = null;
+    // Define la columna utilizada por Laravel para la funcionalidad de recordar sesión
+    protected $rememberTokenName = 'remember_token';
 
     /** convierte el rol y el estado al leerlos y protege las asignaciones del hash desde el modelo */
     protected function casts(): array
