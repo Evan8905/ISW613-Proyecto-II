@@ -79,11 +79,11 @@
                         {{-- abre el formulario con los datos del proveedor seleccionado --}}
                         <td>
                             <a class="btn btn-sm btn-outline-primary"
-                            href="{{ route('proveedores.index', ['editar' => $proveedor['id']]) }}#crear">
+                                href="{{ route('proveedores.index', ['editar' => $proveedor['id']]) }}#crear">
                                 Editar
                             </a>
                         </td>
-                        
+
                     </tr>
                 @empty
                     {{-- muestra el estado vacio cuando no se reciben proveedores --}}
@@ -93,12 +93,10 @@
                 @endforelse
             </tbody>
         </table>
-    </div>
-
-    {{-- mostrara el mensaje que envia el controlador despues de guardar --}}
-    @if (session('status'))
-        <p class="alert alert-success" role="status">{{ session('status') }}</p>
-    @endif
+    </div {{-- muestra los enlaces cuando hay mas de una pagina --}} {{ $Proveedores->links('pagination::bootstrap-5') }}
+        {{-- mostrara el mensaje que envia el controlador despues de guardar --}} @if (session('status')) <p
+            class="alert alert-success" role="status">{{ session('status') }}</p>
+        @endif
 
     {{-- esto es nuevo, el mismo formulario sirve para crear o editar una proveedor --}}
     @if ($mostrar || $proveedorEditar)
@@ -127,12 +125,18 @@
                     <label for="contacto" class="form-label">Contacto</label>
                     <input id="contacto" name="contacto" class="form-control" maxlength="255"
                         value="{{ old('contacto', $proveedorEditar?->contacto) }}" required>
+                    @error('contacto')
+                        <p class="text-danger mb-0">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="mb-3">
                     <label for="informacion_general" class="form-label">Información general</label>
                     <textarea id="informacion_general" name="informacion_general" class="form-control"
                         rows="3">{{ old('informacion_general', $proveedorEditar?->informacion_general) }}</textarea>
+                    @error('informacion_general')
+                        <p class="text-danger mb-0">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <button type="submit" class="btn btn-primary">
