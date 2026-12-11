@@ -82,21 +82,38 @@
                                 href="{{ route('proveedores.index', ['editar' => $proveedor['id']]) }}#crear">
                                 Editar
                             </a>
+
+                            {{-- pide confirmacion antes de enviar la baja --}}
+                            <form method="post" action="{{ route('proveedores.procesar') }}"
+                                  class="d-inline" onsubmit="return confirm('¿Desactivar este proveedor?')">
+                                @csrf
+                                <input type="hidden" name="accion" value="eliminar">
+                                <input type="hidden" name="id" value="{{ $proveedor['id'] }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Desactivar</button>
+                            </form>
                         </td>
 
                     </tr>
                 @empty
                     {{-- muestra el estado vacio cuando no se reciben proveedores --}}
                     <tr>
-                        <td colspan="3">No se encontraron proveedores.</td>
+                        <td colspan="4">No se encontraron proveedores.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
-    </div {{-- muestra los enlaces cuando hay mas de una pagina --}} {{ $Proveedores->links('pagination::bootstrap-5') }}
-        {{-- mostrara el mensaje que envia el controlador despues de guardar --}} @if (session('status')) <p
-            class="alert alert-success" role="status">{{ session('status') }}</p>
-        @endif
+    </div>
+
+    {{-- muestra los enlaces cuando hay mas de una pagina --}}
+    {{ $Proveedores->links('pagination::bootstrap-5') }}
+
+    @if (session('status'))
+        <p class="alert alert-success" role="status">{{ session('status') }}</p>
+    @endif
+
+    @error('id')
+        <p class="alert alert-danger" role="alert">{{ $message }}</p>
+    @enderror
 
     {{-- esto es nuevo, el mismo formulario sirve para crear o editar una proveedor --}}
     @if ($mostrar || $proveedorEditar)
