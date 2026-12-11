@@ -165,6 +165,31 @@
                         </div>
                     @endcan
 
+                    {{-- Proveedores --}}
+                    <div class="col-12 col-md-6 col-lg-4">
+
+                        <div class="quick-access-card">
+
+                            <div class="module-icon">
+                                <i class="bi bi-truck"></i>
+                            </div>
+
+                            <h2 class="module-title">Proveedores</h2>
+
+                            <p class="module-description">
+                                Consulta y administra los proveedores.
+                            </p>
+
+                             <a href="{{ route('proveedores.index') }}"
+                                   class="module-link">
+                                    Acceder
+                                    <i class="bi bi-arrow-right ms-1"></i>
+                                </a>
+
+                        </div>
+
+                    </div>
+
                     {{-- Categorías --}}
                     <div class="col-12 col-md-6 col-lg-4">
 

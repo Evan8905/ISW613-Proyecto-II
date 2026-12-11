@@ -1,11 +1,17 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+
 use App\Http\Controllers\AuthController;
+
 use App\Http\Controllers\UsuarioController;
+
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\CategoriaController;
 use App\Http\Middleware\VerificarUsuarioActivo;
+
+use App\Http\Controllers\ProveedorController;
 
 // Ruta principal
 Route::get('/', function () {
@@ -42,6 +48,14 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
      Route::post('/categorias', [CategoriaController::class, 'procesar'])
         ->middleware('can:gestionar-categorias')
         ->name('categorias.procesar');
+
+    //Gestion de proveedores
+    //se maneja con el metodo GET
+    Route::get('/proveedores', [ProveedorController::class, 'index'])->middleware('can:gestionar-proveedores')
+        ->name('proveedores.index');
+    //Se maneja con el Metodo POST
+     Route::post('/proveedores', [ProveedorController::class, 'procesar'])->middleware('can:gestionar-proveedores')
+        ->name('proveedores.procesar');
 
 
     // Gestión de usuarios
