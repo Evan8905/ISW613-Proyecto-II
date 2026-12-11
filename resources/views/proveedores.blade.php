@@ -62,6 +62,7 @@
                     <th scope="col">Nombre</th>
                     <th scope="col">Información de contacto</th>
                     <th scope="col">Información general</th>
+                    <th scope="col">Acciones</th>
                 </tr>
             </thead>
 
@@ -74,6 +75,15 @@
                         <td>{{ $proveedor['nombre'] }}</td>
                         <td>{{ $proveedor['contacto'] }}</td>
                         <td>{{ $proveedor['informacion_general'] }}</td>
+
+                        {{-- abre el formulario con los datos del proveedor seleccionado --}}
+                        <td>
+                            <a class="btn btn-sm btn-outline-primary"
+                            href="{{ route('proveedores.index', ['editar' => $proveedor['id']]) }}#crear">
+                                Editar
+                            </a>
+                        </td>
+                        
                     </tr>
                 @empty
                     {{-- muestra el estado vacio cuando no se reciben proveedores --}}
