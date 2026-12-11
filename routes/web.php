@@ -9,6 +9,7 @@ use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\CategoriaController;
+use App\Http\Middleware\VerificarUsuarioActivo;
 
 use App\Http\Controllers\ProveedorController;
 
@@ -28,8 +29,8 @@ Route::middleware('guest')->group(function () {
 
 });
 
-// Rutas para usuarios autenticados
-Route::middleware('auth')->group(function () {
+// Rutas para usuarios autenticados con cuentas activas
+Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
 
     // Pantalla principal del sistema
     Route::get('/dashboard', [DashboardController::class, 'index'])
