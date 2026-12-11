@@ -32,6 +32,11 @@
                 @endcan
 
                 <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('proveedores.*') ? 'active' : '' }}"
+                           href="{{ route('proveedores.index') }}">Proveedores</a>
+                </li>
+
+                <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}"
                            href="{{ route('categorias.index') }}">Categorías</a>
                 </li>
