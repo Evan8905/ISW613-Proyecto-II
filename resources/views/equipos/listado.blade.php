@@ -8,7 +8,10 @@
 
         <h2 class="mb-0">Gestión de equipos</h2>
 
-        <button type="button" class="btn btn-primary">
+        <button type="button"
+            class="btn btn-primary"
+            data-bs-toggle="modal"
+            data-bs-target="#modalCrearEquipo">
             Nuevo equipo
         </button>
 
@@ -39,7 +42,7 @@
           <div class="col-12 col-md-3">
 
             <select class="form-select"
-                    id="categoria_id"
+                    id="filtro_categoria_id"
                     name="categoria_id"
                     aria-label="Filtrar por categoría">
 
@@ -277,5 +280,6 @@
 
     </div>
 
-
+{{-- Modal de registro de equipos --}}
+@include('equipos.crear')
 @endsection
