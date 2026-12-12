@@ -1,0 +1,83 @@
+
+{{-- Modal de edición de equipos --}}
+<div class="modal fade"
+     id="modalEditarEquipo"
+     tabindex="-1"
+     aria-labelledby="modalEditarEquipoLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+
+        <div class="modal-content">
+
+            {{-- Encabezado --}}
+            <div class="modal-header">
+
+                <h5 class="modal-title" id="modalEditarEquipoLabel">
+                    Editar equipo
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Cerrar">
+                </button>
+
+            </div>
+
+            <form enctype="multipart/form-data">
+
+                {{-- Contenido --}}
+                <div class="modal-body">
+
+                    @include('equipos.formulario', [
+                        'prefijo' => 'editar'
+                    ])
+
+                    {{-- Imágenes actuales --}}
+                    <div class="mb-3">
+
+                        <label class="form-label">
+                            Imágenes actuales
+                        </label>
+
+                        <div class="border rounded p-3 text-center">
+
+                            <i class="bi bi-images fs-2 text-secondary"></i>
+
+                            <p class="text-muted mb-0">
+                                No hay imágenes registradas.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {{-- Botones --}}
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-floppy me-1"></i>
+                        Guardar cambios
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
