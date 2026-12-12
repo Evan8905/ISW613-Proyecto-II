@@ -69,4 +69,8 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
 
     });
 
+        // Gestión de equipos (NOTA: fALTA Agregar el controlador)
+    Route::view('/equipos', 'equipos.listado')
+        ->name('equipos.index');
+
 });
