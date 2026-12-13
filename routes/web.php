@@ -53,14 +53,8 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
      Route::post('/proveedores', [ProveedorController::class, 'procesar'])->middleware('can:gestionar-proveedores')
         ->name('proveedores.procesar');
 
-    //Gestion de prestamos
-    //se maneja con el metodo GET
-    Route::get('/prestamos', [PrestamosController::class, 'index'])->middleware('can:gestionar-prestamos')
-        ->name('prestamos.index');
-    //Se maneja con el Metodo POST
-     Route::post('/prestamos', [PrestamosController::class, 'procesar'])->middleware('can:gestionar-prestamos')
-        ->name('prestamos.procesar');
 
+    // pendiente conectar las rutas de reservas y prestamos
 
     // Gestión de usuarios
     Route::middleware('can:gestionar-usuarios')->group(function () {
@@ -73,9 +67,11 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
 
     });
 
+
     // Gestión de equipos
     // Consultar el listado de equipos mediante el controlador.
     Route::get('/equipos', [EquipoController::class, 'index'])
         ->name('equipos.index');
+
 
 });

@@ -45,8 +45,7 @@
                     <a class="nav-link disabled">Equipos</a>
                 </li>
 
-                <a class="nav-link {{ request()->routeIs('prestamos.*') ? 'active' : '' }}"
-                           href="{{ route('prestamos.index') }}">Prestamos</a>
+                <li class="nav-item"><a class="nav-link disabled">Préstamos</a></li>
 
                 <li class="nav-item">
                     <a class="nav-link disabled">Reportes</a>

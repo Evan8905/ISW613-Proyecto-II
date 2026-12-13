@@ -275,9 +275,7 @@
                                 Consulta y gestiona los préstamos registrados.
                             </p>
 
-                            <span class="text-muted small">
-                                Próximamente
-                            </span>
+                            <span class="text-muted">No disponible</span>
 
                         </div>
 
