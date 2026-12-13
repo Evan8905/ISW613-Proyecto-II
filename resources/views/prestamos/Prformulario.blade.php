@@ -1,0 +1,93 @@
+@php
+    $prefijo = $prefijo ?? 'crear';
+    $datos = $datos ?? null;
+@endphp
+
+{{-- usuario que recibe el prestamo --}}
+<div class="mb-3">
+    <label for="{{ $prefijo }}_usuario_id" class="form-label">
+        Usuario <span class="text-danger">*</span>
+    </label>
+
+    <select class="form-select"
+            id="{{ $prefijo }}_usuario_id"
+            name="usuario_id"
+            required>
+
+        <option value="">Seleccione un usuario</option>
+
+        @foreach ($usuarios ?? [] as $usuario)
+            <option value="{{ $usuario->id }}"
+                @selected((string) old('usuario_id', $datos->usuario_id ?? '') === (string) $usuario->id)>
+                {{ $usuario->nombre }}
+            </option>
+        @endforeach
+
+    </select>
+</div>
+
+{{-- operador que registra el prestamo --}}
+<div class="mb-3">
+    <label for="{{ $prefijo }}_operador_id" class="form-label">
+        Operador <span class="text-danger">*</span>
+    </label>
+
+    <select class="form-select"
+            id="{{ $prefijo }}_operador_id"
+            name="operador_id"
+            required>
+
+        <option value="">Seleccione un operador</option>
+
+        @foreach ($operadores ?? [] as $operador)
+            <option value="{{ $operador->id }}"
+                @selected((string) old('operador_id', $datos->operador_id ?? '') === (string) $operador->id)>
+                {{ $operador->nombre }}
+            </option>
+        @endforeach
+
+    </select>
+</div>
+
+{{-- estado del prestamo --}}
+<div class="mb-3">
+    <label for="{{ $prefijo }}_estado" class="form-label">
+        Estado <span class="text-danger">*</span>
+    </label>
+
+    <input type="text"
+           class="form-control"
+           id="{{ $prefijo }}_estado"
+           name="estado"
+           value="{{ old('estado', $datos->estado ?? '') }}"
+           maxlength="30"
+           required>
+</div>
+
+{{-- fecha de inicio --}}
+<div class="mb-3">
+    <label for="{{ $prefijo }}_fecha_inicio" class="form-label">
+        Fecha de inicio <span class="text-danger">*</span>
+    </label>
+
+    <input type="datetime-local"
+           class="form-control"
+           id="{{ $prefijo }}_fecha_inicio"
+           name="fecha_inicio"
+           value="{{ old('fecha_inicio', isset($datos->fecha_inicio) ? date('Y-m-d\TH:i', strtotime($datos->fecha_inicio)) : '') }}"
+           required>
+</div>
+
+{{-- fecha de fin --}}
+<div class="mb-3">
+    <label for="{{ $prefijo }}_fecha_fin" class="form-label">
+        Fecha de fin <span class="text-danger">*</span>
+    </label>
+
+    <input type="datetime-local"
+           class="form-control"
+           id="{{ $prefijo }}_fecha_fin"
+           name="fecha_fin"
+           value="{{ old('fecha_fin', isset($datos->fecha_fin) ? date('Y-m-d\TH:i', strtotime($datos->fecha_fin)) : '') }}"
+           required>
+</div>

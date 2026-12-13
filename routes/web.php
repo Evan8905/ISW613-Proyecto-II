@@ -1,5 +1,6 @@
 <?php
 
+//controller para gestionar las rutas de la aplicacion
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UsuarioController;
@@ -8,6 +9,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Middleware\VerificarUsuarioActivo;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\EquipoController;
+use App\Http\Controllers\PrestamosController;
 
 // Ruta principal
 Route::get('/', function () {
@@ -41,7 +43,7 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     Route::get('/categorias', [CategoriaController::class, 'index'])->middleware('can:gestionar-categorias')
         ->name('categorias.index');
     //Se maneja con el Metodo POST
-     Route::post('/categorias', [CategoriaController::class, 'procesar'])
+    Route::post('/categorias', [CategoriaController::class, 'procesar'])
         ->middleware('can:gestionar-categorias')
         ->name('categorias.procesar');
 
@@ -50,7 +52,7 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     Route::get('/proveedores', [ProveedorController::class, 'index'])->middleware('can:gestionar-proveedores')
         ->name('proveedores.index');
     //Se maneja con el Metodo POST
-     Route::post('/proveedores', [ProveedorController::class, 'procesar'])->middleware('can:gestionar-proveedores')
+    Route::post('/proveedores', [ProveedorController::class, 'procesar'])->middleware('can:gestionar-proveedores')
         ->name('proveedores.procesar');
 
 
@@ -73,5 +75,8 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     Route::get('/equipos', [EquipoController::class, 'index'])
         ->name('equipos.index');
 
+    // muestra el listado de prestamos
+    Route::get('/prestamos', [PrestamosController::class, 'index'])
+        ->name('prestamos.index');
 
 });

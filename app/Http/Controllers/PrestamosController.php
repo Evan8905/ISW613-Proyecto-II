@@ -4,5 +4,10 @@ namespace App\Http\Controllers;
 
 class PrestamosController extends Controller
 {
-    // pendiente implementar la gestion de prestamos
+     // muestra el listado de prestamos
+    public function index()
+    {
+        return view('prestamos.Prlistado');
+    }
+
 }
