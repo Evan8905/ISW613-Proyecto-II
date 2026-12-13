@@ -10,9 +10,7 @@
         <h2 class="mb-0">Gestión de préstamos</h2>
 
         {{-- se conectara al modal de registro --}}
-        <button type="button"
-                class="btn btn-primary"
-                disabled>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCrearPrestamo">
             Nuevo préstamo
         </button>
 
@@ -29,13 +27,8 @@
                     <i class="bi bi-search"></i>
                 </span>
 
-                <input type="search"
-                       class="form-control"
-                       id="buscar"
-                       name="buscar"
-                       aria-label="Buscar préstamo"
-                       placeholder="Buscar préstamo..."
-                       disabled>
+                <input type="search" class="form-control" id="buscar" name="buscar" aria-label="Buscar préstamo"
+                    placeholder="Buscar préstamo..." disabled>
 
             </div>
 
@@ -43,9 +36,7 @@
 
         <div class="col-12 col-md-2">
 
-            <button type="button"
-                    class="btn btn-primary w-100"
-                    disabled>
+            <button type="button" class="btn btn-primary w-100" disabled>
                 Buscar
             </button>
 
@@ -97,11 +88,8 @@
                                 <div class="d-flex justify-content-center gap-2">
 
                                     {{-- se conectara al detalle del prestamo --}}
-                                    <button type="button"
-                                            class="btn btn-sm text-primary"
-                                            title="Consultar préstamo"
-                                            aria-label="Consultar préstamo"
-                                            disabled>
+                                    <button type="button" class="btn btn-sm text-primary" title="Consultar préstamo"
+                                        aria-label="Consultar préstamo" disabled>
 
                                         <i class="bi bi-eye fs-5"></i>
 
@@ -130,5 +118,8 @@
         </div>
 
     </div>
+
+    {{-- modal para registrar prestamos --}}
+    @include('prestamos.Prcrear')
 
 @endsection
