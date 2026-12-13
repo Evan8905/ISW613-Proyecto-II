@@ -1,20 +1,19 @@
-
-{{-- Modal de registro de equipos --}}
+{{-- modal de registro de usuarios --}}
 <div class="modal fade"
-     id="modalCrearEquipo"
+     id="modalCrearUsuario"
      tabindex="-1"
-     aria-labelledby="modalCrearEquipoLabel"
+     aria-labelledby="modalCrearUsuarioLabel"
      aria-hidden="true">
 
     <div class="modal-dialog modal-dialog-centered modal-lg">
 
         <div class="modal-content">
 
-            {{-- Encabezado del modal --}}
+            {{-- encabezado del modal --}}
             <div class="modal-header">
 
-                <h5 class="modal-title" id="modalCrearEquipoLabel">
-                    Registrar equipo
+                <h5 class="modal-title" id="modalCrearUsuarioLabel">
+                    Registrar usuario
                 </h5>
 
                 <button type="button"
@@ -25,16 +24,16 @@
 
             </div>
 
-            <form enctype="multipart/form-data">
+            <form>
 
-                {{-- Contenido del modal --}}
+                {{-- contenido del modal --}}
                 <div class="modal-body">
 
-                    @include('equipos.formulario')
+                    @include('usuarios.Uformulario')
 
                 </div>
 
-                {{-- Botones del modal --}}
+                {{-- botones del modal --}}
                 <div class="modal-footer">
 
                     <button type="button"
@@ -46,7 +45,7 @@
                     <button type="button"
                             class="btn btn-primary">
                         <i class="bi bi-floppy me-1"></i>
-                        Guardar equipo
+                        Guardar usuario
                     </button>
 
                 </div>
