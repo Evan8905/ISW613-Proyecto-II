@@ -42,7 +42,10 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link disabled">Equipos</a>
+                    <a class="nav-link {{ request()->routeIs('equipos.*') ? 'active' : '' }}"
+                        href="{{ route('equipos.index') }}">
+                        Equipos
+                    </a>
                 </li>
 
                 <li class="nav-item">
