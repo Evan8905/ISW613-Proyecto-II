@@ -1,17 +1,13 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
-
 use App\Http\Controllers\AuthController;
-
 use App\Http\Controllers\UsuarioController;
-
 use Illuminate\Support\Facades\Route;
-
 use App\Http\Controllers\CategoriaController;
 use App\Http\Middleware\VerificarUsuarioActivo;
-
 use App\Http\Controllers\ProveedorController;
+use App\Http\Controllers\EquipoController;
 
 // Ruta principal
 Route::get('/', function () {
@@ -69,8 +65,9 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
 
     });
 
-        // Gestión de equipos (NOTA: fALTA Agregar el controlador)
-    Route::view('/equipos', 'equipos.listado')
+    // Gestión de equipos
+    // Consultar el listado de equipos mediante el controlador.
+    Route::get('/equipos', [EquipoController::class, 'index'])
         ->name('equipos.index');
 
 });
