@@ -169,7 +169,14 @@
                                     <button type="button"
                                             class="btn btn-sm text-primary"
                                             title="Consultar equipo"
-                                            aria-label="Consultar equipo">
+                                            aria-label="Consultar equipo"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalDetalleEquipo"
+                                            data-codigo="{{ $equipo['codigo'] }}"
+                                            data-nombre="{{ $equipo['nombre'] }}"
+                                            data-categoria="{{ $equipo['categoria'] }}"
+                                            data-estado="{{ $equipo['estado'] }}"
+                                            data-icono="{{ $equipo['icono'] }}">
 
                                         <i class="bi bi-eye fs-5"></i>
 
@@ -179,7 +186,13 @@
                                     <button type="button"
                                             class="btn btn-sm text-warning-emphasis"
                                             title="Editar equipo"
-                                            aria-label="Editar equipo">
+                                            aria-label="Editar equipo"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalEditarEquipo"
+                                            data-codigo="{{ $equipo['codigo'] }}"
+                                            data-nombre="{{ $equipo['nombre'] }}"
+                                            data-categoria="{{ $equipo['categoria'] }}"
+                                            data-estado="{{ $equipo['estado'] }}">
 
                                         <i class="bi bi-pencil-square fs-5"></i>
 
@@ -282,4 +295,71 @@
 
 {{-- Modal de registro de equipos --}}
 @include('equipos.crear')
+@include('equipos.editar')
+@include('equipos.detalle')
+
+@endsection
+
+
+@section('scripts')
+
+<script>
+
+    // Modal de edición
+    const modalEditar = document.getElementById('modalEditarEquipo');
+
+    modalEditar.addEventListener('show.bs.modal', function (event) {
+
+        const boton = event.relatedTarget;
+
+        // Categorías temporales
+        const categorias = {
+            'Computación': '1',
+            'Audiovisual': '2',
+            'Impresión': '3'
+        };
+
+        document.getElementById('editar_codigo').value =
+            boton.dataset.codigo;
+
+        document.getElementById('editar_nombre').value =
+            boton.dataset.nombre;
+
+        document.getElementById('editar_categoria_id').value =
+            categorias[boton.dataset.categoria] ?? '';
+
+        document.getElementById('editar_estado').value =
+            boton.dataset.estado;
+
+        document.getElementById('editar_imagenes').value = '';
+
+    });
+
+
+    // Modal de detalle
+    const modalDetalle = document.getElementById('modalDetalleEquipo');
+
+    modalDetalle.addEventListener('show.bs.modal', function (event) {
+
+        const boton = event.relatedTarget;
+
+        document.getElementById('detalle_codigo').textContent =
+            boton.dataset.codigo;
+
+        document.getElementById('detalle_nombre').textContent =
+            boton.dataset.nombre;
+
+        document.getElementById('detalle_categoria').textContent =
+            boton.dataset.categoria;
+
+        document.getElementById('detalle_estado').textContent =
+            boton.dataset.estado;
+
+        document.getElementById('detalle_icono').className =
+            'bi ' + boton.dataset.icono + ' display-1 text-secondary';
+
+    });
+
+</script>
+
 @endsection

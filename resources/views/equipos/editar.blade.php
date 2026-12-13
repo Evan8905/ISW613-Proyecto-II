@@ -25,7 +25,8 @@
 
             </div>
 
-            <form enctype="multipart/form-data">
+            <form enctype="multipart/form-data"
+                class="d-flex flex-column overflow-hidden">
 
                 {{-- Contenido --}}
                 <div class="modal-body">
