@@ -202,7 +202,9 @@
                                     <button type="button"
                                             class="btn btn-sm text-danger"
                                             title="Eliminar equipo"
-                                            aria-label="Eliminar equipo">
+                                            aria-label="Eliminar equipo"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalEliminarEquipo">
 
                                         <i class="bi bi-trash fs-5"></i>
 
@@ -297,6 +299,7 @@
 @include('equipos.crear')
 @include('equipos.editar')
 @include('equipos.detalle')
+@include('equipos.eliminar')
 
 @endsection
 
@@ -359,6 +362,10 @@
             'bi ' + boton.dataset.icono + ' display-1 text-secondary';
 
     });
+
+
+
+}
 
 </script>
 
