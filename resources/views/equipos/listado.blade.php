@@ -47,9 +47,12 @@
                     aria-label="Filtrar por categoría">
 
                 <option value="">Todas las categorías</option>
-                <option value="1">Computación</option>
-                <option value="2">Audiovisual</option>
-                <option value="3">Impresión</option>
+                {{-- Cargar las categorías disponibles desde la base de datos --}}
+                @foreach ($categorias as $categoria)
+                    <option value="{{ $categoria->id }}">
+                        {{ $categoria->nombre }}
+                    </option>
+                @endforeach
 
             </select>
 
@@ -67,45 +70,6 @@
 
     </div>
 
-    {{-- Datos temporales para el diseño --}}
-    @php
-
-        $equipos = [
-            [
-                'codigo' => 'EQ-001',
-                'nombre' => 'Laptop Dell',
-                'categoria' => 'Computación',
-                'estado' => 'Disponible',
-                'icono' => 'bi-laptop',
-                'color' => 'text-success'
-            ],
-            [
-                'codigo' => 'EQ-002',
-                'nombre' => 'Proyector Epson',
-                'categoria' => 'Audiovisual',
-                'estado' => 'Prestado',
-                'icono' => 'bi-projector',
-                'color' => 'text-primary'
-            ],
-            [
-                'codigo' => 'EQ-003',
-                'nombre' => 'Monitor HP',
-                'categoria' => 'Computación',
-                'estado' => 'Disponible',
-                'icono' => 'bi-display',
-                'color' => 'text-success'
-            ],
-            [
-                'codigo' => 'EQ-004',
-                'nombre' => 'Impresora Canon',
-                'categoria' => 'Impresión',
-                'estado' => 'Mantenimiento',
-                'icono' => 'bi-printer',
-                'color' => 'text-warning-emphasis'
-            ]
-        ];
-
-    @endphp
 
     {{-- Tabla de equipos --}}
     <div class="card shadow-sm mb-4">
