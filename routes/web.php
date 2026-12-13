@@ -57,6 +57,14 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
      Route::post('/proveedores', [ProveedorController::class, 'procesar'])->middleware('can:gestionar-proveedores')
         ->name('proveedores.procesar');
 
+    //Gestion de reservas
+    //se maneja con el metodo GET
+    Route::get('/reservas', [reservasController::class, 'index'])->middleware('can:gestionar-reservas')
+        ->name('reservas.index');
+    //Se maneja con el Metodo POST
+     Route::post('/reservas', [reservasController::class, 'procesar'])->middleware('can:gestionar-reservas')
+        ->name('reservas.procesar');
+
 
     // Gestión de usuarios
     Route::middleware('can:gestionar-usuarios')->group(function () {

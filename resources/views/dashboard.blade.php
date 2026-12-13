@@ -275,9 +275,10 @@
                                 Consulta y gestiona los préstamos registrados.
                             </p>
 
-                            <span class="text-muted small">
-                                Próximamente
-                            </span>
+                            <a href="{{ route('reservas.index') }}" class="module-link">
+                                Acceder       
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
 
                         </div>
 
