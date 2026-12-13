@@ -69,7 +69,7 @@ class CategoriaController extends Controller
             $categoriaEditar = Categoria::whereNull('eliminado_en')->findOrFail($datos['editar']);
         }
 
-        return view('categorias', compact(
+        return view('categorias.Clistado', compact(
             'Categorias',
             'filtro',
             'cantidadesPermitidas',
