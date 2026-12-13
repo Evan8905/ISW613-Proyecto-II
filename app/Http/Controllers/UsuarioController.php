@@ -91,7 +91,7 @@ class UsuarioController extends Controller
         $roles = DB::table('roles')->orderBy('nombre')->pluck('nombre', 'id');
 
         // blade recibe las filas, la cuenta seleccionada, los roles y el estado de la busqueda
-        return view('usuarios', [
+        return view('usuarios.Ulistado', [
             'users' => $usuarios,
             'editing' => $usuarioEditar,
             'search' => $busqueda,

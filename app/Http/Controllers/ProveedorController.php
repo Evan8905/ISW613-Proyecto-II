@@ -33,7 +33,7 @@ class ProveedorController extends Controller
             $proveedorEditar = Proveedor::whereNull('eliminado_en')->findOrFail($datos['editar']);
         }
 
-        return view('proveedores', compact(
+        return view('proveedores.Plistado', compact(
             'Proveedores',
             'filtro',
             'cantidadesPermitidas',

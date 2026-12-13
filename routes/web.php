@@ -1,17 +1,13 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
-
 use App\Http\Controllers\AuthController;
-
 use App\Http\Controllers\UsuarioController;
-
 use Illuminate\Support\Facades\Route;
-
 use App\Http\Controllers\CategoriaController;
 use App\Http\Middleware\VerificarUsuarioActivo;
-
 use App\Http\Controllers\ProveedorController;
+use App\Http\Controllers\EquipoController;
 
 // Ruta principal
 Route::get('/', function () {
@@ -57,14 +53,8 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
      Route::post('/proveedores', [ProveedorController::class, 'procesar'])->middleware('can:gestionar-proveedores')
         ->name('proveedores.procesar');
 
-    //Gestion de reservas
-    //se maneja con el metodo GET
-    Route::get('/reservas', [reservasController::class, 'index'])->middleware('can:gestionar-reservas')
-        ->name('reservas.index');
-    //Se maneja con el Metodo POST
-     Route::post('/reservas', [reservasController::class, 'procesar'])->middleware('can:gestionar-reservas')
-        ->name('reservas.procesar');
 
+    // pendiente conectar las rutas de reservas y prestamos
 
     // Gestión de usuarios
     Route::middleware('can:gestionar-usuarios')->group(function () {
@@ -76,5 +66,12 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
             ->name('usuarios.procesar');
 
     });
+
+
+    // Gestión de equipos
+    // Consultar el listado de equipos mediante el controlador.
+    Route::get('/equipos', [EquipoController::class, 'index'])
+        ->name('equipos.index');
+
 
 });
