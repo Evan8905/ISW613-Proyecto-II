@@ -48,9 +48,12 @@
             required>
 
         <option value="">Seleccione una categoría</option>
-        <option value="1">Computación</option>
-        <option value="2">Audiovisual</option>
-        <option value="3">Impresión</option>
+        {{-- Cargar las categorías disponibles desde la base de datos --}}
+        @foreach ($categorias as $categoria)
+            <option value="{{ $categoria->id }}">
+                {{ $categoria->nombre }}
+            </option>
+        @endforeach
 
     </select>
 </div>

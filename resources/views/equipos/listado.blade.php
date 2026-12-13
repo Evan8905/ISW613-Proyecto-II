@@ -47,9 +47,12 @@
                     aria-label="Filtrar por categoría">
 
                 <option value="">Todas las categorías</option>
-                <option value="1">Computación</option>
-                <option value="2">Audiovisual</option>
-                <option value="3">Impresión</option>
+                {{-- Cargar las categorías disponibles desde la base de datos --}}
+                @foreach ($categorias as $categoria)
+                    <option value="{{ $categoria->id }}">
+                        {{ $categoria->nombre }}
+                    </option>
+                @endforeach
 
             </select>
 
@@ -67,45 +70,6 @@
 
     </div>
 
-    {{-- Datos temporales para el diseño --}}
-    @php
-
-        $equipos = [
-            [
-                'codigo' => 'EQ-001',
-                'nombre' => 'Laptop Dell',
-                'categoria' => 'Computación',
-                'estado' => 'Disponible',
-                'icono' => 'bi-laptop',
-                'color' => 'text-success'
-            ],
-            [
-                'codigo' => 'EQ-002',
-                'nombre' => 'Proyector Epson',
-                'categoria' => 'Audiovisual',
-                'estado' => 'Prestado',
-                'icono' => 'bi-projector',
-                'color' => 'text-primary'
-            ],
-            [
-                'codigo' => 'EQ-003',
-                'nombre' => 'Monitor HP',
-                'categoria' => 'Computación',
-                'estado' => 'Disponible',
-                'icono' => 'bi-display',
-                'color' => 'text-success'
-            ],
-            [
-                'codigo' => 'EQ-004',
-                'nombre' => 'Impresora Canon',
-                'categoria' => 'Impresión',
-                'estado' => 'Mantenimiento',
-                'icono' => 'bi-printer',
-                'color' => 'text-warning-emphasis'
-            ]
-        ];
-
-    @endphp
 
     {{-- Tabla de equipos --}}
     <div class="card shadow-sm mb-4">
@@ -139,26 +103,22 @@
                             <td>
                                 <span class="d-inline-flex align-items-center justify-content-center bg-light rounded p-3">
 
-                                    <i class="bi {{ $equipo['icono'] }} fs-4 text-secondary"></i>
+                                    <i class="bi bi-image fs-4 text-secondary"></i>
 
                                 </span>
                             </td>
 
-                            {{-- Código --}}
-                            <td>{{ $equipo['codigo'] }}</td>
+                            {{-- Código del equipo --}}
+                            <td>{{ $equipo->codigo }}</td>
 
-                            {{-- Nombre --}}
-                            <td>{{ $equipo['nombre'] }}</td>
+                            {{-- Nombre del equipo --}}
+                            <td>{{ $equipo->nombre }}</td>
 
-                            {{-- Categoría --}}
-                            <td>{{ $equipo['categoria'] }}</td>
+                            {{-- Nombre de la categoría asociada --}}
+                            <td>{{ $equipo->categoria?->nombre ?? 'Sin categoría' }}</td>
 
-                            {{-- Estado --}}
-                            <td>
-                                <span class="{{ $equipo['color'] }}">
-                                    {{ $equipo['estado'] }}
-                                </span>
-                            </td>
+                            {{-- Estado actual del equipo --}}
+                            <td>{{ $equipo->estado }}</td>
 
                             {{-- Acciones --}}
                             <td>
@@ -172,11 +132,11 @@
                                             aria-label="Consultar equipo"
                                             data-bs-toggle="modal"
                                             data-bs-target="#modalDetalleEquipo"
-                                            data-codigo="{{ $equipo['codigo'] }}"
-                                            data-nombre="{{ $equipo['nombre'] }}"
-                                            data-categoria="{{ $equipo['categoria'] }}"
-                                            data-estado="{{ $equipo['estado'] }}"
-                                            data-icono="{{ $equipo['icono'] }}">
+                                            data-id="{{ $equipo->id }}"
+                                            data-codigo="{{ $equipo->codigo }}"
+                                            data-nombre="{{ $equipo->nombre }}"
+                                            data-categoria="{{ $equipo->categoria?->nombre ?? 'Sin categoría' }}"
+                                            data-estado="{{ $equipo->estado }}">
 
                                         <i class="bi bi-eye fs-5"></i>
 
@@ -189,10 +149,12 @@
                                             aria-label="Editar equipo"
                                             data-bs-toggle="modal"
                                             data-bs-target="#modalEditarEquipo"
-                                            data-codigo="{{ $equipo['codigo'] }}"
-                                            data-nombre="{{ $equipo['nombre'] }}"
-                                            data-categoria="{{ $equipo['categoria'] }}"
-                                            data-estado="{{ $equipo['estado'] }}">
+                                            data-id="{{ $equipo->id }}"
+                                            data-codigo="{{ $equipo->codigo }}"
+                                            data-nombre="{{ $equipo->nombre }}"
+                                            data-categoria-id="{{ $equipo->categoria_id }}"
+                                            data-estado="{{ $equipo->estado }}"
+                                            data-version="{{ $equipo->version }}">
 
                                         <i class="bi bi-pencil-square fs-5"></i>
 
@@ -204,7 +166,8 @@
                                             title="Eliminar equipo"
                                             aria-label="Eliminar equipo"
                                             data-bs-toggle="modal"
-                                            data-bs-target="#modalEliminarEquipo">
+                                            data-bs-target="#modalEliminarEquipo"
+                                            data-id="{{ $equipo->id }}">
 
                                         <i class="bi bi-trash fs-5"></i>
 
@@ -315,21 +278,15 @@
 
         const boton = event.relatedTarget;
 
-        // Categorías temporales
-        const categorias = {
-            'Computación': '1',
-            'Audiovisual': '2',
-            'Impresión': '3'
-        };
-
         document.getElementById('editar_codigo').value =
             boton.dataset.codigo;
 
         document.getElementById('editar_nombre').value =
             boton.dataset.nombre;
 
+        // Seleccionar la categoría actual del equipo.
         document.getElementById('editar_categoria_id').value =
-            categorias[boton.dataset.categoria] ?? '';
+            boton.dataset.categoriaId;
 
         document.getElementById('editar_estado').value =
             boton.dataset.estado;
@@ -358,12 +315,9 @@
         document.getElementById('detalle_estado').textContent =
             boton.dataset.estado;
 
-        document.getElementById('detalle_icono').className =
-            'bi ' + boton.dataset.icono + ' display-1 text-secondary';
+
 
     });
-
-}
 
 </script>
 
