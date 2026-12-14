@@ -10,6 +10,8 @@ use App\Http\Middleware\VerificarUsuarioActivo;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\PrestamosController;
+use App\Http\Controllers\CalendarioController;
+
 
 // Ruta principal
 Route::get('/', function () {
@@ -73,17 +75,17 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     // Consultar el listado de equipos mediante el controlador.
     Route::get('/equipos', [EquipoController::class, 'index'])
         ->name('equipos.index');
-    
+
     // Registrar un nuevo equipo.
     Route::post('/equipos', [EquipoController::class, 'store'])
         ->middleware('can:gestionar-equipos')
         ->name('equipos.store');
-        
+
     // Actualizar los datos de un equipo existente.
     Route::put('/equipos/{equipo}', [EquipoController::class, 'update'])
         ->middleware('can:gestionar-equipos')
         ->name('equipos.update');
-    
+
     // Eliminar lógicamente un equipo existente.
     Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])
         ->middleware('can:gestionar-equipos')
@@ -93,8 +95,27 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     Route::get('/prestamos', [PrestamosController::class, 'index'])
         ->name('prestamos.index');
 
+    // muestra el detalle de un prestamo
+    Route::get('/prestamos/{id}', [PrestamosController::class, 'detalle'])
+        ->whereNumber('id')
+        ->name('prestamos.detalle');
+
     // recibe los datos para crear un prestamo
     Route::post('/prestamos', [PrestamosController::class, 'crear'])
         ->name('prestamos.crear');
+
+    // cambia el estado de un prestamo
+    Route::post('/prestamos/{id}/estado', [PrestamosController::class, 'cambiarEstado'])
+        ->whereNumber('id')
+        ->name('prestamos.cambiarEstado');
+
+    // registra la devolucion de equipos de un prestamo
+    Route::post('/prestamos/{id}/devolucion', [PrestamosController::class, 'devolver'])
+        ->whereNumber('id')
+        ->name('prestamos.devolver');
+
+    // muestra el calendario de disponibilidad
+    Route::get('/calendario', [CalendarioController::class, 'index'])
+        ->name('calendario.index');
 
 });

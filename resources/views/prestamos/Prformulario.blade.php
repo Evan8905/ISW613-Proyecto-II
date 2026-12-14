@@ -13,7 +13,7 @@
 
         <option value="">Seleccione un profesor</option>
 
-        @foreach ($profesores ?? [] as  $profesor)
+        @foreach ($profesores ?? [] as $profesor)
             <option value="{{ $profesor->id }}" @selected((string) old('usuario_id', $datos->usuario_id ?? '') === (string) $profesor->id)>
                 {{ $profesor->nombre }}
             </option>
@@ -22,23 +22,15 @@
     </select>
 </div>
 
-{{-- operador que registra el prestamo --}}
+{{-- muestra el estado inicial del prestamo --}}
 <div class="mb-3">
-    <label for="{{ $prefijo }}_operador_id" class="form-label">
-        Operador <span class="text-danger">*</span>
+
+    <label class="form-label">
+        Estado del préstamo
     </label>
 
-    <select class="form-select" id="{{ $prefijo }}_operador_id" name="operador_id" required>
+    <input type="text" class="form-control" value="Solicitado" readonly>
 
-        <option value="">Seleccione un operador</option>
-
-        @foreach ($operadores ?? [] as $operador)
-            <option value="{{ $operador->id }}" @selected((string) old('operador_id', $datos->operador_id ?? '') === (string) $operador->id)>
-                {{ $operador->nombre }}
-            </option>
-        @endforeach
-
-    </select>
 </div>
 
 {{-- equipos incluidos en el prestamo --}}
@@ -48,14 +40,10 @@
         Equipos <span class="text-danger">*</span>
     </label>
 
-    <select class="form-select"
-            id="{{ $prefijo }}_equipos"
-            name="equipos[]"
-            multiple
-            required>
+    <select class="form-select" id="{{ $prefijo }}_equipos" name="equipos[]" multiple required>
 
         @foreach ($equipos ?? [] as $equipo)
-            <option value="{{ $equipo->id }}">
+            <option value="{{ $equipo->id }}" @selected(in_array($equipo->id, old('equipos', [$equipoSeleccionado ?? null])))>
                 {{ $equipo->codigo }} - {{ $equipo->nombre }}
             </option>
         @endforeach
@@ -63,7 +51,7 @@
     </select>
 
     <div class="form-text">
-        Mantén presionada la tecla Ctrl para seleccionar varios equipos.
+        Mantén presionada la tecla Ctrl para seleccionar varios equipos
     </div>
 
 </div>
@@ -72,6 +60,7 @@
 
 
 {{-- estado del prestamo --}}
+{{--
 <div class="mb-3">
 
     <label for="{{ $prefijo }}_estado" class="form-label">
@@ -105,6 +94,7 @@
     </select>
 
 </div>
+--}}
 
 {{-- fecha de inicio --}}
 <div class="mb-3">
@@ -112,9 +102,9 @@
         Fecha de inicio <span class="text-danger">*</span>
     </label>
 
-    <input type="datetime-local" class="form-control" id="{{ $prefijo }}_fecha_inicio" name="fecha_inicio"
-        value="{{ old('fecha_inicio', isset($datos->fecha_inicio) ? date('Y-m-d\TH:i', strtotime($datos->fecha_inicio)) : '') }}"
-        required>
+    <input type="datetime-local" class="form-control" id="{{ $prefijo }}_fecha_inicio" name="fecha_inicio" value="{{ old('fecha_inicio', isset($datos->fecha_inicio)
+    ? date('Y-m-d\TH:i', strtotime($datos->fecha_inicio))
+    : (isset($fechaSeleccionada) ? $fechaSeleccionada . 'T00:00' : '')) }}" required>
 </div>
 
 {{-- fecha de fin --}}

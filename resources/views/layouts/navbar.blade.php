@@ -1,5 +1,4 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-primary"
-     aria-label="Navegación principal">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary" aria-label="Navegación principal">
 
     <div class="container-fluid">
 
@@ -7,12 +6,8 @@
             SIGEL
         </a>
 
-        <button class="navbar-toggler" type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#navbarPrincipal"
-                aria-controls="navbarPrincipal"
-                aria-expanded="false"
-                aria-label="Abrir menú">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPrincipal"
+            aria-controls="navbarPrincipal" aria-expanded="false" aria-label="Abrir menú">
 
             <span class="navbar-toggler-icon"></span>
 
@@ -25,7 +20,7 @@
                 @can('gestionar-usuarios')
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('usuarios.*') ? 'active' : '' }}"
-                           href="{{ route('usuarios.index') }}">
+                            href="{{ route('usuarios.index') }}">
                             Usuarios
                         </a>
                     </li>
@@ -33,22 +28,28 @@
 
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('proveedores.*') ? 'active' : '' }}"
-                           href="{{ route('proveedores.index') }}">Proveedores</a>
+                        href="{{ route('proveedores.index') }}">Proveedores</a>
                 </li>
 
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}"
-                           href="{{ route('categorias.index') }}">Categorías</a>
+                        href="{{ route('categorias.index') }}">Categorías</a>
                 </li>
 
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('equipos.*') ? 'active' : '' }}"
-                    href="{{ route('equipos.index') }}">
+                        href="{{ route('equipos.index') }}">
                         Equipos
                     </a>
                 </li>
 
-                <li class="nav-item"><a class="nav-link disabled">Préstamos</a></li>
+                {{-- acceso al calendario --}}
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('calendario.*') ? 'active' : '' }}"
+                        href="{{ route('calendario.index') }}">
+                        Calendario
+                    </a>
+                </li>
 
                 <li class="nav-item">
                     <a class="nav-link disabled">Reportes</a>
@@ -66,8 +67,7 @@
 
                     @csrf
 
-                    <button type="submit"
-                            class="btn btn-outline-light">
+                    <button type="submit" class="btn btn-outline-light">
                         Cerrar sesión
                     </button>
 
