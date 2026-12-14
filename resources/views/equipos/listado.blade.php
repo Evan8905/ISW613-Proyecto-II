@@ -7,14 +7,15 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
 
         <h2 class="mb-0">Gestión de equipos</h2>
-
-        <button type="button"
-            class="btn btn-primary"
-            data-bs-toggle="modal"
-            data-bs-target="#modalCrearEquipo">
-            Nuevo equipo
-        </button>
-
+        {{-- Mostrar el botón únicamente si tiene permiso de gestión --}}
+        @can('gestionar-equipos')
+            <button type="button"
+                class="btn btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#modalCrearEquipo">
+                Nuevo equipo
+            </button>
+        @endcan
     </div>
     {{-- Formulario de búsqueda y filtros de equipos --}}
     <form action="{{ route('equipos.index') }}"
@@ -163,7 +164,7 @@
                                         <i class="bi bi-eye fs-5"></i>
 
                                     </button>
-
+                                @can('gestionar-equipos')
                                     {{-- Editar --}}
                                     <button type="button"
                                             class="btn btn-sm text-warning-emphasis"
@@ -196,7 +197,7 @@
                                         <i class="bi bi-trash fs-5"></i>
 
                                     </button>
-
+                                @endcan
                                 </div>
 
                             </td>
