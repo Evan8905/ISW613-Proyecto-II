@@ -204,6 +204,107 @@ class PrestamosController extends Controller
             ->with('status', 'Estado actualizado.');
     }
 
+    // registra la devolucion de los equipos seleccionados
+    public function devolver(Request $request, int $id)
+    {
+        // obtiene el usuario que tiene la sesion iniciada
+        $operador = $request->user();
+
+        // comprueba que el usuario tenga el rol de operador
+        $esOperador = DB::table('roles')
+            ->where('id', $operador->rol_id)
+            ->where('nombre', 'Operador')
+            ->exists();
+
+        // devuelve al inicio si no tiene permiso
+        if (!$esOperador) {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'No tienes permiso para registrar devoluciones.');
+        }
+
+        // valida los equipos seleccionados
+        $datos = $request->validate([
+            'equipos' => 'required|array|min:1',
+            'equipos.*' => 'required|integer|distinct',
+        ]);
+
+        // guarda los cambios y la bitacora en una transaccion
+        DB::transaction(function () use ($id, $datos, $operador) {
+
+            // busca y bloquea el prestamo
+            $prestamo = Prestamos::where('id', $id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // solo permite devoluciones de prestamos entregados
+            if ($prestamo->estado !== 'entregado') {
+                throw ValidationException::withMessages([
+                    'equipos' => 'Solo se pueden devolver equipos de un préstamo entregado.',
+                ]);
+            }
+
+            // guarda los datos anteriores del prestamo
+            $datosAntes = (object) $prestamo->getAttributes();
+
+            // guarda la fecha y hora de la devolucion
+            $fechaDevolucion = now()->format('Y-m-d H:i:s');
+
+            // recorre los equipos seleccionados
+            foreach ($datos['equipos'] as $equipoId) {
+
+                // registra la devolucion del equipo pendiente
+                $actualizados = DB::table('prestamo_detalle')
+                    ->where('prestamo_id', $prestamo->id)
+                    ->where('equipo_id', $equipoId)
+                    ->whereNull('fecha_devolucion')
+                    ->update([
+                        'fecha_devolucion' => $fechaDevolucion,
+                    ]);
+
+                // comprueba que el equipo pertenecia al prestamo y estaba pendiente
+                if ($actualizados === 0) {
+                    throw ValidationException::withMessages([
+                        'equipos' => 'Uno de los equipos no pertenece al préstamo o ya fue devuelto.',
+                    ]);
+                }
+            }
+
+            // comprueba si quedan equipos pendientes
+            $quedanPendientes = DB::table('prestamo_detalle')
+                ->where('prestamo_id', $prestamo->id)
+                ->whereNull('fecha_devolucion')
+                ->exists();
+
+            // cambia el estado cuando todos los equipos fueron devueltos
+            if (!$quedanPendientes) {
+                $prestamo->estado = 'devuelto';
+                $prestamo->save();
+            }
+
+            // prepara los datos posteriores para la bitacora
+            $datosDespues = (object) $prestamo->getAttributes();
+            $datosDespues->equipos_devueltos = $datos['equipos'];
+            $datosDespues->fecha_devolucion = $fechaDevolucion;
+
+            // registra la devolucion
+            $this->bitacora->registrar(
+                $operador->id,
+                'devolver',
+                'prestamos',
+                $prestamo->id,
+                $datosAntes,
+                $datosDespues
+            );
+        });
+
+        // vuelve al detalle del prestamo
+        return redirect()
+            ->route('prestamos.detalle', ['id' => $id])
+            ->with('status', 'Devolución registrada.');
+    }
+
+
 
     // recibe y valida los datos para crear un prestamo
     // recibe y registra un prestamo con sus equipos

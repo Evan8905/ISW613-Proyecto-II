@@ -4,6 +4,24 @@
 
 @section('content')
 
+    {{-- muestra el resultado del cambio --}}
+    @if (session('status'))
+        <div class="alert alert-success">
+            {{ session('status') }}
+        </div>
+    @endif
+
+    {{-- muestra los errores de validacion --}}
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     {{-- encabezado del detalle --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
 
@@ -65,34 +83,41 @@
 
                 <h3 class="h5 mb-3">Cambiar estado</h3>
 
-                <label for="estado" class="form-label">
-                    Nuevo estado
-                </label>
+                {{-- envia el nuevo estado al controlador --}}
+                <form method="post" action="{{ route('prestamos.cambiarEstado', ['id' => $prestamo->id]) }}">
 
-                <select id="estado" name="estado" class="form-select mb-3">
+                    @csrf
 
-                    <option value="">Seleccione un estado</option>
+                    <label for="estado" class="form-label">
+                        Nuevo estado
+                    </label>
 
-                    @if ($prestamo->estado === 'solicitado')
-                        <option value="aprobado">Aprobado</option>
-                        <option value="cancelado">Cancelado</option>
-                    @endif
+                    <select id="estado" name="estado" class="form-select mb-3" required>
 
-                    @if ($prestamo->estado === 'aprobado')
-                        <option value="entregado">Entregado</option>
-                        <option value="cancelado">Cancelado</option>
-                    @endif
+                        <option value="">Seleccione un estado</option>
 
-                </select>
+                        @if ($prestamo->estado === 'solicitado')
+                            <option value="aprobado">Aprobado</option>
+                            <option value="cancelado">Cancelado</option>
+                        @endif
 
-                {{-- se habilitara cuando conectemos el controlador --}}
-                <button type="button" class="btn btn-primary" disabled>
-                    Guardar estado
-                </button>
+                        @if ($prestamo->estado === 'aprobado')
+                            <option value="entregado">Entregado</option>
+                            <option value="cancelado">Cancelado</option>
+                        @endif
+
+                    </select>
+
+                    <button type="submit" class="btn btn-primary">
+                        Guardar estado
+                    </button>
+
+                </form>
 
             </div>
 
         </div>
+
 
     @endif
 
@@ -113,6 +138,9 @@
                             <th scope="col">Código</th>
                             <th scope="col">Equipo</th>
                             <th scope="col">Fecha de devolución</th>
+                            @if ($prestamo->estado === 'entregado')
+                                <th scope="col">Seleccionar</th>
+                            @endif
                         </tr>
 
                     </thead>
@@ -122,17 +150,37 @@
                         @forelse ($detalles as $detalle)
 
                             <tr>
+
                                 <td>{{ $detalle->codigo }}</td>
+
                                 <td>{{ $detalle->nombre }}</td>
+
                                 <td>
                                     {{ $detalle->fecha_devolucion ?? 'Pendiente' }}
                                 </td>
+
+                                @if ($prestamo->estado === 'entregado')
+                                    <td>
+
+                                        {{-- permite seleccionar un equipo pendiente --}}
+                                        @if ($detalle->fecha_devolucion === null)
+
+                                            <input type="checkbox" name="equipos[]" value="{{ $detalle->id }}" form="formDevolucion"
+                                                aria-label="Devolver {{ $detalle->nombre }}">
+
+                                        @else
+                                            Devuelto
+                                        @endif
+
+                                    </td>
+                                @endif
+
                             </tr>
 
                         @empty
 
                             <tr>
-                                <td colspan="3" class="text-center text-muted">
+                                <td colspan="{{ $prestamo->estado === 'entregado' ? 4 : 3 }}" class="text-center text-muted">
                                     No hay equipos asociados a este préstamo.
                                 </td>
                             </tr>
@@ -142,6 +190,21 @@
                     </tbody>
 
                 </table>
+                {{-- formulario para registrar la devolucion --}}
+                @if ($prestamo->estado === 'entregado')
+
+                    <form id="formDevolucion" method="post" action="{{ route('prestamos.devolver', ['id' => $prestamo->id]) }}"
+                        class="mt-3">
+
+                        @csrf
+
+                        <button type="submit" class="btn btn-primary">
+                            Registrar devolución
+                        </button>
+
+                    </form>
+
+                @endif
 
             </div>
 
