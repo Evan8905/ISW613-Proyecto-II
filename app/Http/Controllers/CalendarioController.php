@@ -1,13 +1,16 @@
 <?php
 
 namespace App\Http\Controllers;
+use Carbon\Carbon;
+use App\Models\Equipo;
+use App\Services\Disponibilidad;
 
 use Illuminate\Http\Request;
 
 class CalendarioController extends Controller
 {
     // muestra el calendario de disponibilidad
-    public function index(Request $request)
+    public function index(Request $request, Disponibilidad $disponibilidad)
     {
         // valida la fecha recibida por la direccion
         $datos = $request->validate([
@@ -25,10 +28,48 @@ class CalendarioController extends Controller
         // obtiene el ultimo dia de la semana
         $finSemana = $inicioSemana->copy()->endOfWeek();
 
+        // prepara los siete dias de la semana
+        $dias = [];
+
+        for ($numero = 0; $numero < 7; $numero++) {
+            $dias[] = $inicioSemana->copy()->addDays($numero);
+        }
+
+        // consulta los equipos que no estan eliminados
+        $equipos = Equipo::orderBy('nombre')->get();
+
+        // guarda la disponibilidad de cada equipo por dia
+        $ocupados = [];
+
+        // recorre los equipos
+        foreach ($equipos as $equipo) {
+
+            // recorre los dias de la semana
+            foreach ($dias as $dia) {
+
+                // prepara el inicio y el fin del dia
+                $inicioDia = $dia->copy()->startOfDay();
+                $finDia = $inicioDia->copy()->addDay();
+    
+                // usa la fecha como clave
+                $fechaDia = $dia->format('Y-m-d');
+
+                // comprueba si hay un prestamo durante ese dia
+                $ocupados[$equipo->id][$fechaDia] = $disponibilidad->estaOcupado(
+                    $equipo->id,
+                    $inicioDia->format('Y-m-d H:i:s'),
+                    $finDia->format('Y-m-d H:i:s')
+                );
+            }
+        }
+
         // envia las fechas a la vista
         return view('calendario.Calistado', [
             'inicioSemana' => $inicioSemana,
             'finSemana' => $finSemana,
+            'dias' => $dias,
+            'equipos' => $equipos,
+            'ocupados' => $ocupados,
         ]);
     }
 }
