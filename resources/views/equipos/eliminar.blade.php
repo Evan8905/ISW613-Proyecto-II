@@ -20,28 +20,32 @@
                 </button>
             </div>
 
-            <div class="modal-body">
-                ¿Está seguro de que desea eliminar este equipo?
-            </div>
+            {{-- Formulario para eliminar lógicamente un equipo --}}
+            <form id="formEliminarEquipo" method="POST">
 
-            <div class="modal-footer">
+                {{-- Protege el formulario contra solicitudes falsificadas (CSRF). --}}
+                @csrf
 
-                <button type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">
-                    No
-                </button>
+                {{-- Indica a Laravel que la solicitud es de eliminación. --}}
+                @method('DELETE')
 
-                <button type="button"
-                        class="btn btn-danger"
-                        data-bs-dismiss="modal">
-                    Sí
-                </button>
+                <div class="modal-body">
+                    ¿Está seguro de que desea eliminar este equipo?
+                </div>
+                <div class="modal-footer">
 
-            </div>
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        No
+                    </button>
 
+                    <button type="submit"
+                            class="btn btn-danger">
+                        Sí
+                    </button>
+                </div>
+            </form>
         </div>
-
     </div>
-
 </div>

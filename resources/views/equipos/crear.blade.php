@@ -25,7 +25,13 @@
 
             </div>
 
-            <form enctype="multipart/form-data">
+            {{-- Formulario para registrar un nuevo equipo --}}
+            <form action="{{ route('equipos.store') }}"
+                method="POST"
+                enctype="multipart/form-data">
+                
+                {{-- Protege el formulario contra solicitudes falsificadas (CSRF). --}}
+                @csrf
 
                 {{-- Contenido del modal --}}
                 <div class="modal-body">
@@ -43,7 +49,7 @@
                         Cancelar
                     </button>
 
-                    <button type="button"
+                    <button type="submit"
                             class="btn btn-primary">
                         <i class="bi bi-floppy me-1"></i>
                         Guardar equipo
