@@ -79,4 +79,8 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     Route::get('/prestamos', [PrestamosController::class, 'index'])
         ->name('prestamos.index');
 
+    // recibe los datos para crear un prestamo
+    Route::post('/prestamos', [PrestamosController::class, 'crear'])
+        ->name('prestamos.crear');
+
 });

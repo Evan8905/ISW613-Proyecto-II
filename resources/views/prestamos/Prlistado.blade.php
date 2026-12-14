@@ -73,9 +73,9 @@
 
                             <td>{{ $prestamo->id }}</td>
 
-                            <td>{{ $prestamo->usuario_id }}</td>
+                            <td>{{ $prestamo->nombre_usuario }}</td>
 
-                            <td>{{ $prestamo->operador_id }}</td>
+                            <td>{{ $prestamo->nombre_operador }}</td>
 
                             <td>{{ $prestamo->estado }}</td>
 

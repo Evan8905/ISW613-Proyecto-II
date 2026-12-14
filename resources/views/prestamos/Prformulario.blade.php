@@ -3,19 +3,19 @@
     $datos = $datos ?? null;
 @endphp
 
-{{-- usuario que recibe el prestamo --}}
+{{-- profesor que recibe el prestamo --}}
 <div class="mb-3">
     <label for="{{ $prefijo }}_usuario_id" class="form-label">
-        Usuario <span class="text-danger">*</span>
+        Profesor <span class="text-danger">*</span>
     </label>
 
     <select class="form-select" id="{{ $prefijo }}_usuario_id" name="usuario_id" required>
 
-        <option value="">Seleccione un usuario</option>
+        <option value="">Seleccione un profesor</option>
 
-        @foreach ($usuarios ?? [] as $usuario)
-            <option value="{{ $usuario->id }}" @selected((string) old('usuario_id', $datos->usuario_id ?? '') === (string) $usuario->id)>
-                {{ $usuario->nombre }}
+        @foreach ($profesores ?? [] as  $profesor)
+            <option value="{{ $profesor->id }}" @selected((string) old('usuario_id', $datos->usuario_id ?? '') === (string) $profesor->id)>
+                {{ $profesor->nombre }}
             </option>
         @endforeach
 

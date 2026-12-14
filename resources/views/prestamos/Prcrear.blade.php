@@ -1,9 +1,6 @@
 {{-- modal de registro de prestamos --}}
-<div class="modal fade"
-     id="modalCrearPrestamo"
-     tabindex="-1"
-     aria-labelledby="modalCrearPrestamoLabel"
-     aria-hidden="true">
+<div class="modal fade" id="modalCrearPrestamo" tabindex="-1" aria-labelledby="modalCrearPrestamoLabel"
+    aria-hidden="true">
 
     <div class="modal-dialog modal-dialog-centered modal-lg">
 
@@ -16,15 +13,14 @@
                     Registrar préstamo
                 </h5>
 
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="Cerrar">
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar">
                 </button>
 
             </div>
 
-            <form>
+            <form method="post" action="{{ route('prestamos.crear') }}">
+
+                @csrf
 
                 {{-- campos del prestamo --}}
                 <div class="modal-body">
@@ -39,15 +35,11 @@
                 {{-- botones del modal --}}
                 <div class="modal-footer">
 
-                    <button type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         Cancelar
                     </button>
 
-                    <button type="button"
-                            class="btn btn-primary"
-                            disabled>
+                    <button type="submit" class="btn btn-primary">
 
                         <i class="bi bi-floppy me-1"></i>
                         Guardar préstamo
