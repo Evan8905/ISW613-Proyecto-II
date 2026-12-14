@@ -192,15 +192,21 @@ class EquipoController extends Controller
             ],
 
             'version' => 'required|integer|min:1',
+            'imagenes' => 'nullable|array|max:10',
+            'imagenes.*' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
         ], $this->mensajesValidacion());
 
         // Separar la versión utilizada para controlar la concurrencia.
         $version = $datos['version'];
         unset($datos['version']);
 
+        // Separar las nuevas imágenes de los datos del equipo.
+        $imagenes = $datos['imagenes'] ?? [];
+        unset($datos['imagenes']);
+
         // Actualizar el equipo y registrar la auditoría en una transacción.
         $actualizado = DB::transaction(function () use (
-            $request, $equipo, $datos, $version
+            $request, $equipo, $datos, $version, $imagenes
         ) {
 
             // Obtener y bloquear los valores anteriores del equipo.
@@ -225,6 +231,15 @@ class EquipoController extends Controller
             if ($resultado === 0) {
                 return 0;
             }
+            // Validar la cantidad total de imágenes del equipo.
+            if ($equipo->imagenes()->count() + count($imagenes) > 10) {
+                throw ValidationException::withMessages([
+                    'imagenes' => 'El equipo no puede tener más de 10 imágenes.',
+                ]);
+            }
+
+            // Almacenar las nuevas imágenes del equipo.
+            $this->equipoImagenService->guardar($equipo, $imagenes);
 
             // Obtener los valores posteriores a la actualización.
             $despues = DB::table('equipos')
