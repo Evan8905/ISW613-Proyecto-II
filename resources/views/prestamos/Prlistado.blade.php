@@ -4,23 +4,23 @@
 
 @section('content')
 
-{{-- muestra el mensaje cuando se crea un prestamo --}}
-@if (session('status'))
-    <div class="alert alert-success">
-        {{ session('status') }}
-    </div>
-@endif
+    {{-- muestra el mensaje cuando se crea un prestamo --}}
+    @if (session('status'))
+        <div class="alert alert-success">
+            {{ session('status') }}
+        </div>
+    @endif
 
-{{-- muestra los errores de validacion --}}
-@if ($errors->any())
-    <div class="alert alert-danger">
-        <ul class="mb-0">
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
+    {{-- muestra los errores de validacion --}}
+    @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     {{-- encabezado del modulo --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -105,11 +105,14 @@
 
                                 <div class="d-flex justify-content-center gap-2">
 
-                                    {{-- se conectara al detalle del prestamo --}}
-                                    <button type="button" class="btn btn-sm text-primary" title="Consultar préstamo"
-                                        aria-label="Consultar préstamo" disabled>
+                                    {{-- abre el detalle del prestamo seleccionado --}}
+                                    <a href="{{ route('prestamos.detalle', ['id' => $prestamo->id]) }}"
+                                        class="btn btn-sm text-primary" title="Consultar préstamo"
+                                        aria-label="Consultar préstamo">
 
                                         <i class="bi bi-eye fs-5"></i>
+
+                                    </a>
 
                                     </button>
 

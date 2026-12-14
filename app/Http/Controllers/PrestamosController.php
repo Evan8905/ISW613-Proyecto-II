@@ -87,6 +87,124 @@ class PrestamosController extends Controller
         ]);
     }
 
+
+    // consulta los datos y equipos de un prestamo
+    public function detalle(int $id)
+    {
+        // busca el prestamo y los nombres del profesor y operador
+        $prestamo = DB::table('prestamos')
+            ->join('usuarios as usuario', 'prestamos.usuario_id', '=', 'usuario.id')
+            ->join('usuarios as operador', 'prestamos.operador_id', '=', 'operador.id')
+            ->select(
+                'prestamos.*',
+                'usuario.nombre as nombre_usuario',
+                'operador.nombre as nombre_operador'
+            )
+            ->where('prestamos.id', $id)
+            ->first();
+
+        // comprueba que el prestamo exista
+        if (!$prestamo) {
+            abort(404, 'Préstamo no encontrado.');
+        }
+
+        // consulta los equipos asociados al prestamo
+        $detalles = DB::table('prestamo_detalle')
+            ->join('equipos', 'prestamo_detalle.equipo_id', '=', 'equipos.id')
+            ->select(
+                'equipos.id',
+                'equipos.codigo',
+                'equipos.nombre',
+                'prestamo_detalle.fecha_devolucion'
+            )
+            ->where('prestamo_detalle.prestamo_id', $id)
+            ->orderBy('equipos.nombre')
+            ->get();
+
+        // envia el prestamo y sus equipos a la vista
+        return view('prestamos.Prdetalle', [
+            'prestamo' => $prestamo,
+            'detalles' => $detalles
+        ]);
+    }
+
+
+    // cambia el estado de un prestamo
+    public function cambiarEstado(Request $request, int $id)
+    {
+        // obtiene el usuario que tiene la sesion iniciada
+        $operador = $request->user();
+
+        // comprueba que el usuario tenga el rol de operador
+        $esOperador = DB::table('roles')
+            ->where('id', $operador->rol_id)
+            ->where('nombre', 'Operador')
+            ->exists();
+
+        // devuelve al inicio si no tiene permiso
+        if (!$esOperador) {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'No tienes permiso para cambiar el estado.');
+        }
+
+        // valida el estado recibido
+        $datos = $request->validate([
+            'estado' => 'required|in:aprobado,entregado,cancelado',
+        ]);
+
+        // actualiza el prestamo y registra el cambio juntos
+        DB::transaction(function () use ($id, $datos, $operador) {
+
+            // busca y bloquea el prestamo
+            $prestamo = Prestamos::where('id', $id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // guarda los datos antes del cambio
+            $datosAntes = (object) $prestamo->getAttributes();
+
+            // obtiene el estado actual y el estado solicitado
+            $estadoActual = $prestamo->estado;
+            $estadoNuevo = $datos['estado'];
+
+            // comprueba los cambios permitidos
+            $cambioPermitido =
+                ($estadoActual === 'solicitado' && in_array($estadoNuevo, ['aprobado', 'cancelado']))
+                || ($estadoActual === 'aprobado' && in_array($estadoNuevo, ['entregado', 'cancelado']));
+
+            // rechaza un cambio que no este permitido
+            if (!$cambioPermitido) {
+                throw ValidationException::withMessages([
+                    'estado' => 'El cambio de estado no está permitido.',
+                ]);
+            }
+
+            // guarda el nuevo estado
+            $prestamo->estado = $estadoNuevo;
+            $prestamo->save();
+
+            // obtiene los datos despues del cambio
+            $datosDespues = (object) $prestamo->getAttributes();
+
+            // registra el cambio en la bitacora
+            $this->bitacora->registrar(
+                $operador->id,
+                'cambiar_estado',
+                'prestamos',
+                $prestamo->id,
+                $datosAntes,
+                $datosDespues
+            );
+        });
+
+        // vuelve al detalle del prestamo
+        return redirect()
+            ->route('prestamos.detalle', ['id' => $id])
+            ->with('status', 'Estado actualizado.');
+    }
+
+
     // recibe y valida los datos para crear un prestamo
     // recibe y registra un prestamo con sus equipos
     public function crear(Request $request)

@@ -81,12 +81,18 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     Route::get('/prestamos', [PrestamosController::class, 'index'])
         ->name('prestamos.index');
 
+    // muestra el detalle de un prestamo
+    Route::get('/prestamos/{id}', [PrestamosController::class, 'detalle'])
+        ->whereNumber('id')
+        ->name('prestamos.detalle');
+
     // recibe los datos para crear un prestamo
     Route::post('/prestamos', [PrestamosController::class, 'crear'])
         ->name('prestamos.crear');
 
+
     // muestra el calendario de disponibilidad
     Route::get('/calendario', [CalendarioController::class, 'index'])
-    ->name('calendario.index');
+        ->name('calendario.index');
 
 });
