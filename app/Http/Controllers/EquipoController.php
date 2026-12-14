@@ -111,7 +111,7 @@ class EquipoController extends Controller
                 'required',
                 Rule::in(['Disponible', 'Prestado', 'Mantenimiento']),
             ],
-        ]);
+        ], $this->mensajesValidacion());
 
         // Registrar el equipo con los datos validados.
         Equipo::create($datos);
@@ -150,7 +150,7 @@ class EquipoController extends Controller
             ],
 
             'version' => 'required|integer|min:1',
-        ]);
+        ], $this->mensajesValidacion());
 
         // Separar la versión utilizada para controlar la concurrencia.
         $version = $datos['version'];
@@ -187,5 +187,33 @@ class EquipoController extends Controller
         // Regresar al listado con un mensaje de confirmación.
         return redirect()->route('equipos.index')
             ->with('status', 'Equipo eliminado correctamente.');
+    }
+
+    /**
+     * Mensajes personalizados para las validaciones de equipos.
+     */
+    private function mensajesValidacion(): array
+    {
+        return [
+            'codigo.required' => 'El código del equipo es obligatorio.',
+            'codigo.string' => 'El código debe ser una cadena de texto.',
+            'codigo.max' => 'El código no puede superar los 50 caracteres.',
+            'codigo.unique' => 'El código del equipo ya existe.',
+
+            'nombre.required' => 'El nombre del equipo es obligatorio.',
+            'nombre.string' => 'El nombre debe ser una cadena de texto.',
+            'nombre.max' => 'El nombre no puede superar los 150 caracteres.',
+
+            'categoria_id.required' => 'Debe seleccionar una categoría.',
+            'categoria_id.integer' => 'La categoría seleccionada no es válida.',
+            'categoria_id.exists' => 'La categoría seleccionada no existe o fue eliminada.',
+
+            'estado.required' => 'Debe seleccionar un estado.',
+            'estado.in' => 'El estado seleccionado no es válido.',
+
+            'version.required' => 'No se recibió la versión del equipo.',
+            'version.integer' => 'La versión del equipo no es válida.',
+            'version.min' => 'La versión del equipo no es válida.',
+        ];
     }
 }
