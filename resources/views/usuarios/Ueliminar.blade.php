@@ -31,7 +31,7 @@
                 <input type="hidden" name="id" id="eliminar_usuario_id">
 
                 <div class="modal-body">
-                    ¿Está seguro de que desea desactivar este usuario?
+                    ¿Está seguro de que desea borrar este usuario?
                 </div>
 
                 <div class="modal-footer">
@@ -43,7 +43,7 @@
                     </button>
 
                     <button type="submit" class="btn btn-danger">
-                        Sí, desactivar
+                        Sí, borrar
                     </button>
 
                 </div>
