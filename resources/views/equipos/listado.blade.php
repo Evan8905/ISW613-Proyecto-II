@@ -154,11 +154,21 @@
 
                         <tr>
 
-                            {{-- Imagen temporal --}}
+                            {{-- Imagen principal del equipo --}}
                             <td>
-                                <span class="d-inline-flex align-items-center justify-content-center bg-light rounded p-3">
+                                <span class="d-inline-flex align-items-center justify-content-center bg-light rounded p-1"
+                                      style="width: 60px; height: 60px;">
 
-                                    <i class="bi bi-image fs-4 text-secondary"></i>
+                                    @if ($equipo->imagenes->isNotEmpty())
+                                        <img
+                                            src="{{ route('equipos.imagenes.show', $equipo->imagenes->first()->id) }}"
+                                            alt="{{ $equipo->nombre }}"
+                                            class="rounded border"
+                                            style="width: 50px; height: 50px; object-fit: cover;"
+                                        >
+                                    @else
+                                        <i class="bi bi-image text-secondary fs-3"></i>
+                                    @endif
 
                                 </span>
                             </td>

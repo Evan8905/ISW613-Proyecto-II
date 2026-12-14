@@ -8,6 +8,7 @@ use App\Models\Categoria;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Cookie;
 use App\Services\Bitacora;
+use App\Services\EquipoImagenService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -17,7 +18,7 @@ use Illuminate\Http\Request;
 class EquipoController extends Controller
 {
     // Servicio encargado de registrar las operaciones en bitácora.
-    public function __construct(private Bitacora $bitacora) { }
+    public function __construct(private Bitacora $bitacora, private EquipoImagenService $equipoImagenService) { }
 
     // Campos del equipo que serán registrados en bitácora.
     private const CAMPOS = [
@@ -127,14 +128,20 @@ class EquipoController extends Controller
                 'required',
                 Rule::in(['Disponible', 'Prestado', 'Mantenimiento']),
             ],
+            'imagenes'=> 'nullable|array|max:10',
+            'imagenes.*'=> 'required|image|mimes:jpg,jpeg,png,webp|max:5120'
         ], $this->mensajesValidacion());
 
+        // Separar las imágenes de los datos del equipo.
+        $imagenes = $datos['imagenes'] ?? [];
+        unset($datos['imagenes']);
+
         // Registrar el equipo y su auditoría dentro de una transacción.
-        DB::transaction(function () use ($request, $datos) {
+        DB::transaction(function () use ($request, $datos, $imagenes) {
 
             // Registrar el equipo con los datos validados.
             $equipo = Equipo::create($datos);
-
+            $this->equipoImagenService->guardar($equipo, $imagenes);
             // Consultar los valores definitivos del equipo registrado.
             $despues = DB::table('equipos')
                 ->where('id', $equipo->id)
