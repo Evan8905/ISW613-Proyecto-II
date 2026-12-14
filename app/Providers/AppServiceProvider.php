@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Pagination\Paginator;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,6 +40,14 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('gestionar-proveedores',fn(User $user):
          bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID
         );
+
+        // Permite gestionar equipos únicamente a un administrador activo.
+        Gate::define('gestionar-equipos', fn(User $user):
+            bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID
+        );
+
+        // Utilizar Bootstrap 5 para los controles de paginación.
+        Paginator::useBootstrapFive();
 
     }
 }

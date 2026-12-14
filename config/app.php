@@ -65,7 +65,8 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    // Zona horaria de Costa Rica.
+    'timezone' => 'America/Costa_Rica',
 
     /*
     |--------------------------------------------------------------------------

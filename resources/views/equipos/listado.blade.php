@@ -7,20 +7,23 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
 
         <h2 class="mb-0">Gestión de equipos</h2>
-
-        <button type="button"
-            class="btn btn-primary"
-            data-bs-toggle="modal"
-            data-bs-target="#modalCrearEquipo">
-            Nuevo equipo
-        </button>
-
+        {{-- Mostrar el botón únicamente si tiene permiso de gestión --}}
+        @can('gestionar-equipos')
+            <button type="button"
+                class="btn btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#modalCrearEquipo">
+                Nuevo equipo
+            </button>
+        @endcan
     </div>
-    {{-- Filtros de búsqueda --}}
-    <div class="row g-2 mb-4">
+    {{-- Formulario de búsqueda y filtros de equipos --}}
+    <form action="{{ route('equipos.index') }}"
+        method="GET"
+        class="row g-2 mb-4">
 
         {{-- Buscador --}}
-        <div class="col-12 col-md-7">
+        <div class="col-12 col-md-5">
 
             <div class="input-group">
 
@@ -33,6 +36,7 @@
                        id="buscar"
                        name="buscar"
                        aria-label="Buscar equipo"
+                       value="{{ $buscar }}"
                        placeholder="Buscar por código o nombre...">
 
             </div>
@@ -49,8 +53,27 @@
                 <option value="">Todas las categorías</option>
                 {{-- Cargar las categorías disponibles desde la base de datos --}}
                 @foreach ($categorias as $categoria)
-                    <option value="{{ $categoria->id }}">
+                    <option value="{{ $categoria->id }}"
+                         @selected((string) $categoriaId === (string) $categoria->id)>
                         {{ $categoria->nombre }}
+                    </option>
+                @endforeach
+
+            </select>
+
+        </div>
+        {{-- Selector de cantidad de registros por página --}}
+        <div class="col-12 col-md-2">
+
+            <select class="form-select"
+                    id="cantidad_equipos"
+                    name="cantidad_equipos"
+                    aria-label="Registros por página">
+
+                @foreach ([5, 10, 20] as $opcion)
+                    <option value="{{ $opcion }}"
+                        @selected((int) $cantidad === $opcion)>
+                        {{ $opcion }} registros
                     </option>
                 @endforeach
 
@@ -61,14 +84,14 @@
         {{-- Botón buscar --}}
         <div class="col-12 col-md-2">
 
-            <button type="button"
+            <button type="submit"
                     class="btn btn-primary w-100">
                 Buscar
             </button>
 
         </div>
 
-    </div>
+    </form>
 
 
     {{-- Tabla de equipos --}}
@@ -141,7 +164,7 @@
                                         <i class="bi bi-eye fs-5"></i>
 
                                     </button>
-
+                                @can('gestionar-equipos')
                                     {{-- Editar --}}
                                     <button type="button"
                                             class="btn btn-sm text-warning-emphasis"
@@ -154,7 +177,8 @@
                                             data-nombre="{{ $equipo->nombre }}"
                                             data-categoria-id="{{ $equipo->categoria_id }}"
                                             data-estado="{{ $equipo->estado }}"
-                                            data-version="{{ $equipo->version }}">
+                                            data-version="{{ $equipo->version }}"
+                                            data-url="{{ route('equipos.update', $equipo->id) }}">
 
                                         <i class="bi bi-pencil-square fs-5"></i>
 
@@ -167,12 +191,13 @@
                                             aria-label="Eliminar equipo"
                                             data-bs-toggle="modal"
                                             data-bs-target="#modalEliminarEquipo"
-                                            data-id="{{ $equipo->id }}">
+                                            data-id="{{ $equipo->id }}"
+                                            data-url="{{ route('equipos.destroy', $equipo->id) }}">
 
                                         <i class="bi bi-trash fs-5"></i>
 
                                     </button>
-
+                                @endcan
                                 </div>
 
                             </td>
@@ -199,62 +224,13 @@
         </div>
 
     </div>
-    {{-- Contador y paginación --}}
+    {{-- Contador y paginación dinámica --}}
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-        <span class="text-muted">
-           {{--  Mostrando 1 a 4 de 24 equipos--}}
-        </span>
-
-        <nav aria-label="Paginación de equipos">
-
-            <ul class="pagination mb-0 gap-1">
-
-                <li class="page-item disabled">
-                    <button type="button"
-                            class="page-link rounded"
-                            aria-label="Página anterior"
-                            disabled>
-
-                        <i class="bi bi-chevron-left"></i>
-
-                    </button>
-                </li>
-
-                <li class="page-item active">
-                    <span class="page-link rounded"
-                          aria-current="page">
-                        1
-                    </span>
-                </li>
-
-                <li class="page-item">
-                    <button type="button"
-                            class="page-link rounded">
-                        2
-                    </button>
-                </li>
-
-                <li class="page-item">
-                    <button type="button"
-                            class="page-link rounded">
-                        3
-                    </button>
-                </li>
-
-                <li class="page-item">
-                    <button type="button"
-                            class="page-link rounded"
-                            aria-label="Página siguiente">
-
-                        <i class="bi bi-chevron-right"></i>
-
-                    </button>
-                </li>
-
-            </ul>
-
-        </nav>
+        {{-- Paginación dinámica de equipos --}}
+        <div class="w-100">
+            {{ $equipos->links('pagination::bootstrap-5') }}
+        </div>
 
     </div>
 
@@ -278,6 +254,14 @@
 
         const boton = event.relatedTarget;
 
+        // Asignar la ruta de actualización del equipo seleccionado.
+        document.getElementById('formEditarEquipo').action =
+            boton.dataset.url;
+
+        // Cargar la versión actual para controlar la concurrencia.
+        document.getElementById('editar_version').value =
+            boton.dataset.version;
+
         document.getElementById('editar_codigo').value =
             boton.dataset.codigo;
 
@@ -294,7 +278,6 @@
         document.getElementById('editar_imagenes').value = '';
 
     });
-
 
     // Modal de detalle
     const modalDetalle = document.getElementById('modalDetalleEquipo');
@@ -315,8 +298,18 @@
         document.getElementById('detalle_estado').textContent =
             boton.dataset.estado;
 
+    });
 
+    // Modal de eliminación.
+    const modalEliminar = document.getElementById('modalEliminarEquipo');
 
+    modalEliminar.addEventListener('show.bs.modal', function (event) {
+
+        const boton = event.relatedTarget;
+
+        // Asignar la ruta del equipo que se desea eliminar.
+        document.getElementById('formEliminarEquipo').action =
+            boton.dataset.url;
     });
 
 </script>
