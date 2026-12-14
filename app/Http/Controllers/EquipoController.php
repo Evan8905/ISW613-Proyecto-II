@@ -437,6 +437,23 @@ class EquipoController extends Controller
             'version.required' => 'No se recibió la versión del equipo.',
             'version.integer' => 'La versión del equipo no es válida.',
             'version.min' => 'La versión del equipo no es válida.',
+
+            // Validaciones de imágenes.
+            'imagenes.array' => 'Las imágenes deben enviarse como una lista.',
+            'imagenes.max' => 'Puede seleccionar un máximo de 10 imágenes.',
+
+            'imagenes.*.required' => 'Debe seleccionar una imagen válida.',
+            'imagenes.*.image' => 'El archivo seleccionado debe ser una imagen.',
+            'imagenes.*.mimes' => 'Solo se permiten imágenes JPG, JPEG, PNG y WEBP.',
+            'imagenes.*.max' => 'Cada imagen puede pesar un máximo de 5 MB.',
+            'imagenes.*.uploaded' => 'No se pudo cargar la imagen seleccionada.',
+
+            // Validaciones de eliminación de imágenes.
+            'imagenes_eliminar.array' => 'La selección de imágenes no es válida.',
+            'imagenes_eliminar.max' => 'No puede seleccionar más de 10 imágenes.',
+            'imagenes_eliminar.*.required' => 'Debe indicar la imagen que desea eliminar.',
+            'imagenes_eliminar.*.integer' => 'El identificador de la imagen no es válido.',
+            'imagenes_eliminar.*.distinct' => 'No puede seleccionar la misma imagen varias veces.',
         ];
     }
 }
