@@ -69,7 +69,6 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
 
     });
 
-
     // Gestión de equipos
     // Consultar el listado de equipos mediante el controlador.
     Route::get('/equipos', [EquipoController::class, 'index'])
@@ -84,6 +83,11 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     Route::put('/equipos/{equipo}', [EquipoController::class, 'update'])
         ->middleware('can:gestionar-equipos')
         ->name('equipos.update');
+    
+    // Eliminar lógicamente un equipo existente.
+    Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])
+        ->middleware('can:gestionar-equipos')
+        ->name('equipos.destroy');
 
     // muestra el listado de prestamos
     Route::get('/prestamos', [PrestamosController::class, 'index'])

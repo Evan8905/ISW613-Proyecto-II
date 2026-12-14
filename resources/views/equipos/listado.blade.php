@@ -168,7 +168,8 @@
                                             aria-label="Eliminar equipo"
                                             data-bs-toggle="modal"
                                             data-bs-target="#modalEliminarEquipo"
-                                            data-id="{{ $equipo->id }}">
+                                            data-id="{{ $equipo->id }}"
+                                            data-url="{{ route('equipos.destroy', $equipo->id) }}">
 
                                         <i class="bi bi-trash fs-5"></i>
 
@@ -304,7 +305,6 @@
 
     });
 
-
     // Modal de detalle
     const modalDetalle = document.getElementById('modalDetalleEquipo');
 
@@ -324,8 +324,18 @@
         document.getElementById('detalle_estado').textContent =
             boton.dataset.estado;
 
+    });
 
+    // Modal de eliminación.
+    const modalEliminar = document.getElementById('modalEliminarEquipo');
 
+    modalEliminar.addEventListener('show.bs.modal', function (event) {
+
+        const boton = event.relatedTarget;
+
+        // Asignar la ruta del equipo que se desea eliminar.
+        document.getElementById('formEliminarEquipo').action =
+            boton.dataset.url;
     });
 
 </script>

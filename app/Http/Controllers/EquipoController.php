@@ -120,4 +120,17 @@ class EquipoController extends Controller
         return redirect()->route('equipos.index')
             ->with('status', 'Equipo actualizado correctamente.');
     }
+
+    /**
+     * Elimina lógicamente un equipo.
+     */
+    public function destroy(Equipo $equipo)
+    {
+        // Realizar la eliminación lógica del equipo.
+        $equipo->delete();
+
+        // Regresar al listado con un mensaje de confirmación.
+        return redirect()->route('equipos.index')
+            ->with('status', 'Equipo eliminado correctamente.');
+    }
 }
