@@ -7,12 +7,27 @@ use App\Models\Equipo;
 use App\Models\Categoria;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Cookie;
+use App\Services\Bitacora;
+use Illuminate\Support\Facades\DB;
 
 // Permite recibir los datos de las solicitudes HTTP
 use Illuminate\Http\Request;
 
 class EquipoController extends Controller
 {
+    // Servicio encargado de registrar las operaciones en bitácora.
+    public function __construct(private Bitacora $bitacora) { }
+
+    // Campos del equipo que serán registrados en bitácora.
+    private const CAMPOS = [
+        'id',
+        'categoria_id',
+        'codigo',
+        'nombre',
+        'estado',
+        'version',
+        'eliminado_en',
+    ];
 
         /**
          * Muestra el listado de equipos con búsqueda,
@@ -113,8 +128,27 @@ class EquipoController extends Controller
             ],
         ], $this->mensajesValidacion());
 
-        // Registrar el equipo con los datos validados.
-        Equipo::create($datos);
+        // Registrar el equipo y su auditoría dentro de una transacción.
+        DB::transaction(function () use ($request, $datos) {
+
+            // Registrar el equipo con los datos validados.
+            $equipo = Equipo::create($datos);
+
+            // Consultar los valores definitivos del equipo registrado.
+            $despues = DB::table('equipos')
+                ->where('id', $equipo->id)
+                ->first(self::CAMPOS);
+
+            // Registrar la creación del equipo en bitácora.
+            $this->bitacora->registrar(
+                $request->user()->id,
+                'crear',
+                'equipos',
+                $equipo->id,
+                null,
+                $despues
+            );
+        });
 
         // Regresar al listado con un mensaje de confirmación.
         return redirect()->route('equipos.index')
@@ -156,12 +190,51 @@ class EquipoController extends Controller
         $version = $datos['version'];
         unset($datos['version']);
 
-        // Actualizar únicamente si la versión del equipo no ha cambiado.
-        $actualizado = Equipo::where('id', $equipo->id)
-            ->where('version', $version)
-            ->update(array_merge($datos, [
-                'version' => $version + 1,
-            ]));
+        // Actualizar el equipo y registrar la auditoría en una transacción.
+        $actualizado = DB::transaction(function () use (
+            $request, $equipo, $datos, $version
+        ) {
+
+            // Obtener y bloquear los valores anteriores del equipo.
+            $antes = DB::table('equipos')
+                ->where('id', $equipo->id)
+                ->whereNull('eliminado_en')
+                ->lockForUpdate()
+                ->first(self::CAMPOS);
+
+            // Verificar que el equipo exista y conserve su versión.
+            if ($antes === null || (int) $antes->version !== (int) $version) {
+                return 0;
+            }
+
+            // Actualizar el equipo e incrementar su versión.
+            $resultado = Equipo::where('id', $equipo->id)
+                ->where('version', $version)
+                ->update(array_merge($datos, [
+                    'version' => $version + 1,
+                ]));
+
+            if ($resultado === 0) {
+                return 0;
+            }
+
+            // Obtener los valores posteriores a la actualización.
+            $despues = DB::table('equipos')
+                ->where('id', $equipo->id)
+                ->first(self::CAMPOS);
+
+            // Registrar la actualización en bitácora.
+            $this->bitacora->registrar(
+                $request->user()->id,
+                'actualizar',
+                'equipos',
+                $equipo->id,
+                $antes,
+                $despues
+            );
+
+            return $resultado;
+        });
 
         // Evitar sobrescribir modificaciones realizadas por otro usuario.
         if ($actualizado === 0) {
@@ -177,12 +250,40 @@ class EquipoController extends Controller
     }
 
     /**
-     * Elimina lógicamente un equipo.
+     * Elimina lógicamente un equipo y registra la auditoría.
      */
-    public function destroy(Equipo $equipo)
+    public function destroy(Request $request, Equipo $equipo)
     {
-        // Realizar la eliminación lógica del equipo.
-        $equipo->delete();
+        DB::transaction(function () use ($request, $equipo) {
+
+            // Obtener y bloquear los valores anteriores del equipo.
+            $antes = DB::table('equipos')
+                ->where('id', $equipo->id)
+                ->whereNull('eliminado_en')
+                ->lockForUpdate()
+                ->first(self::CAMPOS);
+
+            // Verificar que el equipo no haya sido eliminado.
+            abort_if($antes === null, 404);
+
+            // Realizar la eliminación lógica del equipo.
+            $equipo->delete();
+
+            // Obtener los valores posteriores a la eliminación.
+            $despues = DB::table('equipos')
+                ->where('id', $equipo->id)
+                ->first(self::CAMPOS);
+
+            // Registrar la eliminación en bitácora.
+            $this->bitacora->registrar(
+                $request->user()->id,
+                'eliminar',
+                'equipos',
+                $equipo->id,
+                $antes,
+                $despues
+            );
+        });
 
         // Regresar al listado con un mensaje de confirmación.
         return redirect()->route('equipos.index')
