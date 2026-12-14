@@ -8,6 +8,7 @@ use App\Models\Categoria;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Cookie;
 use App\Services\Bitacora;
+use App\Services\EquipoImagenService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -17,7 +18,7 @@ use Illuminate\Http\Request;
 class EquipoController extends Controller
 {
     // Servicio encargado de registrar las operaciones en bitácora.
-    public function __construct(private Bitacora $bitacora) { }
+    public function __construct(private Bitacora $bitacora, private EquipoImagenService $equipoImagenService) { }
 
     // Campos del equipo que serán registrados en bitácora.
     private const CAMPOS = [
@@ -127,29 +128,58 @@ class EquipoController extends Controller
                 'required',
                 Rule::in(['Disponible', 'Prestado', 'Mantenimiento']),
             ],
+            'imagenes'=> 'nullable|array|max:10',
+            'imagenes.*'=> 'required|image|mimes:jpg,jpeg,png,webp|max:5120'
         ], $this->mensajesValidacion());
 
-        // Registrar el equipo y su auditoría dentro de una transacción.
-        DB::transaction(function () use ($request, $datos) {
+        // Separar las imágenes de los datos del equipo.
+        $imagenes = $datos['imagenes'] ?? [];
+        unset($datos['imagenes']);
 
-            // Registrar el equipo con los datos validados.
-            $equipo = Equipo::create($datos);
+        // Conservar las rutas de las imágenes nuevas.
+            $rutasGuardadas = [];
 
-            // Consultar los valores definitivos del equipo registrado.
-            $despues = DB::table('equipos')
-                ->where('id', $equipo->id)
-                ->first(self::CAMPOS);
+            try {
 
-            // Registrar la creación del equipo en bitácora.
-            $this->bitacora->registrar(
-                $request->user()->id,
-                'crear',
-                'equipos',
-                $equipo->id,
-                null,
-                $despues
-            );
-        });
+                // Registrar el equipo y su auditoría dentro de una transacción.
+                DB::transaction(function () use (
+                    $request, $datos, $imagenes, &$rutasGuardadas
+                ) {
+
+                    // Registrar el equipo con los datos validados.
+                    $equipo = Equipo::create($datos);
+
+                    // Guardar las imágenes y recuperar sus rutas.
+                    $rutasGuardadas = $this->equipoImagenService
+                        ->guardar($equipo, $imagenes);
+
+                    // Consultar los valores definitivos del equipo registrado.
+                    $despues = DB::table('equipos')
+                        ->where('id', $equipo->id)
+                        ->first(self::CAMPOS);
+
+                    // Registrar la creación del equipo en bitácora.
+                    $this->bitacora->registrar(
+                        $request->user()->id,
+                        'crear',
+                        'equipos',
+                        $equipo->id,
+                        null,
+                        $despues
+                    );
+                });
+
+            } catch (\Throwable $e) {
+
+                // Eliminar las imágenes nuevas si falla la transacción.
+                try {
+                    $this->equipoImagenService->eliminar($rutasGuardadas);
+                } catch (\Throwable $errorLimpieza) {
+                    report($errorLimpieza);
+                }
+
+                throw $e;
+            }
 
         // Regresar al listado con un mensaje de confirmación.
         return redirect()->route('equipos.index')
@@ -185,16 +215,34 @@ class EquipoController extends Controller
             ],
 
             'version' => 'required|integer|min:1',
+            'imagenes' => 'nullable|array|max:10',
+            'imagenes.*' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'imagenes_eliminar' => 'nullable|array|max:10',
+            'imagenes_eliminar.*' => 'required|integer|distinct',
         ], $this->mensajesValidacion());
 
         // Separar la versión utilizada para controlar la concurrencia.
         $version = $datos['version'];
         unset($datos['version']);
 
+        // Separar las nuevas imágenes de los datos del equipo.
+        $imagenes = $datos['imagenes'] ?? [];
+        unset($datos['imagenes']);
+
+        // Separar las imágenes seleccionadas para eliminar.
+        $imagenesEliminar = $datos['imagenes_eliminar'] ?? [];
+        unset($datos['imagenes_eliminar']);
+
+        // Rutas de las imágenes que serán eliminadas.
+        $rutasEliminar = [];
+        $rutasGuardadas = [];
+
         // Actualizar el equipo y registrar la auditoría en una transacción.
-        $actualizado = DB::transaction(function () use (
-            $request, $equipo, $datos, $version
-        ) {
+        try {
+            $actualizado = DB::transaction(function () use (
+                $request, $equipo, $datos, $version, $imagenes,
+                $imagenesEliminar, &$rutasEliminar, &$rutasGuardadas
+            ) {
 
             // Obtener y bloquear los valores anteriores del equipo.
             $antes = DB::table('equipos')
@@ -219,6 +267,37 @@ class EquipoController extends Controller
                 return 0;
             }
 
+            // Consultar las imágenes seleccionadas para eliminar.
+            $seleccionadas = $equipo->imagenes()
+                ->whereIn('id', $imagenesEliminar)
+                ->get();
+
+            // Verificar que todas las imágenes pertenezcan al equipo.
+            if ($seleccionadas->count() !== count($imagenesEliminar)) {
+                throw ValidationException::withMessages([
+                    'imagenes_eliminar' => 'Las imágenes seleccionadas no son válidas.',
+                ]);
+            }
+
+            // Conservar las rutas para eliminar los archivos físicos.
+            $rutasEliminar = $seleccionadas->pluck('ruta')->all();
+
+            // Eliminar los registros de las imágenes.
+            $equipo->imagenes()
+                ->whereIn('id', $imagenesEliminar)
+                ->delete();
+
+            // Validar la cantidad total de imágenes del equipo.
+            if ($equipo->imagenes()->count() + count($imagenes) > 10) {
+                throw ValidationException::withMessages([
+                    'imagenes' => 'El equipo no puede tener más de 10 imágenes.',
+                ]);
+            }
+
+            // Almacenar las nuevas imágenes del equipo.
+            $rutasGuardadas = $this->equipoImagenService
+                ->guardar($equipo, $imagenes);
+
             // Obtener los valores posteriores a la actualización.
             $despues = DB::table('equipos')
                 ->where('id', $equipo->id)
@@ -234,14 +313,38 @@ class EquipoController extends Controller
                 $despues
             );
 
-            return $resultado;
+        return $resultado;
         });
+
+    } catch (\Throwable $e) {
+
+        // Eliminar únicamente las imágenes nuevas si falla la transacción.
+        try {
+            $this->equipoImagenService->eliminar($rutasGuardadas);
+        } catch (\Throwable $errorLimpieza) {
+            report($errorLimpieza);
+        }
+
+        throw $e;
+    }
 
         // Evitar sobrescribir modificaciones realizadas por otro usuario.
         if ($actualizado === 0) {
             return redirect()->route('equipos.index')
                 ->withErrors([
                     'equipo' => 'El equipo fue modificado por otro usuario.',
+                ]);
+        }
+
+        // Eliminar los archivos físicos después de confirmar la transacción.
+        try {
+            $this->equipoImagenService->eliminar($rutasEliminar);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('equipos.index')
+                ->withErrors([
+                    'imagenes' => 'El equipo fue actualizado, pero ocurrió un error al eliminar los archivos físicos.',
                 ]);
         }
 
@@ -334,6 +437,23 @@ class EquipoController extends Controller
             'version.required' => 'No se recibió la versión del equipo.',
             'version.integer' => 'La versión del equipo no es válida.',
             'version.min' => 'La versión del equipo no es válida.',
+
+            // Validaciones de imágenes.
+            'imagenes.array' => 'Las imágenes deben enviarse como una lista.',
+            'imagenes.max' => 'Puede seleccionar un máximo de 10 imágenes.',
+
+            'imagenes.*.required' => 'Debe seleccionar una imagen válida.',
+            'imagenes.*.image' => 'El archivo seleccionado debe ser una imagen.',
+            'imagenes.*.mimes' => 'Solo se permiten imágenes JPG, JPEG, PNG y WEBP.',
+            'imagenes.*.max' => 'Cada imagen puede pesar un máximo de 5 MB.',
+            'imagenes.*.uploaded' => 'No se pudo cargar la imagen seleccionada.',
+
+            // Validaciones de eliminación de imágenes.
+            'imagenes_eliminar.array' => 'La selección de imágenes no es válida.',
+            'imagenes_eliminar.max' => 'No puede seleccionar más de 10 imágenes.',
+            'imagenes_eliminar.*.required' => 'Debe indicar la imagen que desea eliminar.',
+            'imagenes_eliminar.*.integer' => 'El identificador de la imagen no es válido.',
+            'imagenes_eliminar.*.distinct' => 'No puede seleccionar la misma imagen varias veces.',
         ];
     }
 }

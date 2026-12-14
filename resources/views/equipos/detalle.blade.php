@@ -30,21 +30,50 @@
 
                 <div class="row g-4">
 
-                    {{-- Imagen principal --}}
+                    {{-- Carrusel de imágenes del equipo --}}
                     <div class="col-md-6">
 
-                        <div class="border rounded bg-light
-                                    d-flex flex-column
-                                    align-items-center
-                                    justify-content-center p-5">
+                        <div id="detalle_sin_imagenes"
+                            class="border rounded bg-light d-flex flex-column
+                                    align-items-center justify-content-center p-5">
 
-                            <i id="detalle_icono"
-                               class="bi bi-image display-1 text-secondary">
-                            </i>
+                            <i class="bi bi-image display-1 text-secondary"></i>
 
                             <span class="text-muted mt-2">
-                                Imagen del equipo
+                                No hay imágenes registradas.
                             </span>
+
+                        </div>
+
+                        <div id="carruselDetalleEquipo"
+                            class="carousel carousel-dark slide border rounded d-none">
+
+                            {{-- Contenedor dinámico de imágenes --}}
+                            <div id="detalle_carrusel_imagenes"
+                                class="carousel-inner">
+                            </div>
+
+                            {{-- Botón anterior --}}
+                            <button class="carousel-control-prev"
+                                    type="button"
+                                    data-bs-target="#carruselDetalleEquipo"
+                                    data-bs-slide="prev">
+
+                                <span class="carousel-control-prev-icon"></span>
+                                <span class="visually-hidden">Anterior</span>
+
+                            </button>
+
+                            {{-- Botón siguiente --}}
+                            <button class="carousel-control-next"
+                                    type="button"
+                                    data-bs-target="#carruselDetalleEquipo"
+                                    data-bs-slide="next">
+
+                                <span class="carousel-control-next-icon"></span>
+                                <span class="visually-hidden">Siguiente</span>
+
+                            </button>
 
                         </div>
 
@@ -74,19 +103,6 @@
                 </div>
 
                 <hr>
-
-                {{-- Galería --}}
-                <h6>Galería de imágenes</h6>
-
-                <div class="border rounded p-4 text-center">
-
-                    <i class="bi bi-images fs-2 text-secondary"></i>
-
-                    <p class="text-muted mb-0">
-                        No hay imágenes registradas.
-                    </p>
-
-                </div>
 
             </div>
 

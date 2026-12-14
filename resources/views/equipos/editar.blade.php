@@ -54,7 +54,14 @@
                             Imágenes actuales
                         </label>
 
-                        <div class="border rounded p-3 text-center">
+                        {{-- Contenedor dinámico de imágenes --}}
+                        <div id="editar_imagenes_actuales"
+                            class="row g-3">
+                        </div>
+
+                        {{-- Mensaje cuando no existen imágenes --}}
+                        <div id="editar_sin_imagenes"
+                            class="border rounded p-3 text-center">
 
                             <i class="bi bi-images fs-2 text-secondary"></i>
 
@@ -65,7 +72,6 @@
                         </div>
 
                     </div>
-
                 </div>
 
                 {{-- Botones --}}
