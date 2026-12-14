@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 
 use Carbon\Carbon;
 use App\Services\Bitacora;
+use App\Services\Prorroga;
 
 
 // permite trabajar con consultas y transacciones
@@ -128,6 +129,33 @@ class PrestamosController extends Controller
         ]);
     }
 
+
+    // recibe la nueva fecha para prorrogar un prestamo
+    public function prorrogar(Request $request, Prorroga $prorroga, int $id)
+    {
+        // comprueba que la persona que registra la prorroga sea operadora
+        $operador = $request->user();
+        $esOperador = DB::table('roles')
+            ->where('id', $operador->rol_id)
+            ->where('nombre', 'Operador')
+            ->exists();
+
+        if (!$esOperador) {
+            return redirect()->route('dashboard')
+                ->with('error', 'No tienes permiso para prorrogar préstamos.');
+        }
+
+        // valida la fecha recibida desde el formulario
+        $datos = $request->validate([
+            'nueva_fecha_fin' => 'required|date_format:Y-m-d\TH:i',
+        ]);
+
+        // el servicio comprueba las reglas y registra la prorroga
+        $prorroga->registrar($id, $datos['nueva_fecha_fin'], $operador->id);
+
+        return redirect()->route('prestamos.detalle', ['id' => $id])
+            ->with('status', 'Prórroga registrada.');
+    }
 
     // cambia el estado de un prestamo
     public function cambiarEstado(Request $request, int $id)

@@ -121,6 +121,33 @@
 
     @endif
 
+    {{-- formulario para prorrogar un prestamo entregado --}}
+    @if ($prestamo->estado === 'entregado' && isset($prestamo->prorrogas) && (int) $prestamo->prorrogas === 0)
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h3 class="h5 mb-3">Prorrogar préstamo</h3>
+
+                <form method="post" action="{{ route('prestamos.prorrogar', ['id' => $prestamo->id]) }}">
+                    @csrf
+
+                    <div class="mb-3">
+                        <label for="nueva_fecha_fin" class="form-label">Nueva fecha de finalización</label>
+                        <input type="datetime-local"
+                               id="nueva_fecha_fin"
+                               name="nueva_fecha_fin"
+                               class="form-control"
+                               value="{{ old('nueva_fecha_fin') }}"
+                               required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Registrar prórroga</button>
+                </form>
+            </div>
+        </div>
+    @elseif ($prestamo->estado === 'entregado' && isset($prestamo->prorrogas) && (int) $prestamo->prorrogas > 0)
+        <p>Este préstamo ya utilizó su prórroga.</p>
+    @endif
+
     {{-- equipos incluidos en el prestamo --}}
     <div class="card shadow-sm">
 

@@ -110,6 +110,11 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
         ->whereNumber('id')
         ->name('prestamos.cambiarEstado');
 
+    // registra la prorroga de un prestamo
+    Route::post('/prestamos/{id}/prorroga', [PrestamosController::class, 'prorrogar'])
+        ->whereNumber('id')
+        ->name('prestamos.prorrogar');
+
     // registra la devolucion de equipos de un prestamo
     Route::post('/prestamos/{id}/devolucion', [PrestamosController::class, 'devolver'])
         ->whereNumber('id')
