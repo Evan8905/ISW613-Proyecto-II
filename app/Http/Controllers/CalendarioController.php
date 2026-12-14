@@ -72,6 +72,14 @@ class CalendarioController extends Controller
                 // usa la fecha como clave
                 $fechaDia = $dia->format('Y-m-d');
 
+                // marca los dias pasados como ocupados
+                if ($dia->isBefore(Carbon::today())) {
+                    $ocupados[$equipo->id][$fechaDia] = true;
+
+                    // continua con el siguiente dia
+                    continue;
+                }
+
                 // comprueba si hay un prestamo durante ese dia
                 $ocupados[$equipo->id][$fechaDia] = $disponibilidad->estaOcupado(
                     $equipo->id,
