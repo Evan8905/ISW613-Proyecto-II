@@ -10,6 +10,8 @@ use App\Http\Middleware\VerificarUsuarioActivo;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\PrestamosController;
+use App\Http\Controllers\CalendarioController;
+
 
 // Ruta principal
 Route::get('/', function () {
@@ -82,5 +84,9 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     // recibe los datos para crear un prestamo
     Route::post('/prestamos', [PrestamosController::class, 'crear'])
         ->name('prestamos.crear');
+
+    // muestra el calendario de disponibilidad
+    Route::get('/calendario', [CalendarioController::class, 'index'])
+    ->name('calendario.index');
 
 });

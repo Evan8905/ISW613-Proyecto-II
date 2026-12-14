@@ -22,23 +22,18 @@
     </select>
 </div>
 
-{{-- operador que registra el prestamo --}}
+{{-- muestra el estado inicial del prestamo --}}
 <div class="mb-3">
-    <label for="{{ $prefijo }}_operador_id" class="form-label">
-        Operador <span class="text-danger">*</span>
+
+    <label class="form-label">
+        Estado del préstamo
     </label>
 
-    <select class="form-select" id="{{ $prefijo }}_operador_id" name="operador_id" required>
+    <input type="text"
+           class="form-control"
+           value="Solicitado"
+           readonly>
 
-        <option value="">Seleccione un operador</option>
-
-        @foreach ($operadores ?? [] as $operador)
-            <option value="{{ $operador->id }}" @selected((string) old('operador_id', $datos->operador_id ?? '') === (string) $operador->id)>
-                {{ $operador->nombre }}
-            </option>
-        @endforeach
-
-    </select>
 </div>
 
 {{-- equipos incluidos en el prestamo --}}
@@ -63,7 +58,7 @@
     </select>
 
     <div class="form-text">
-        Mantén presionada la tecla Ctrl para seleccionar varios equipos.
+        Mantén presionada la tecla Ctrl para seleccionar varios equipos
     </div>
 
 </div>
@@ -72,6 +67,7 @@
 
 
 {{-- estado del prestamo --}}
+{{--
 <div class="mb-3">
 
     <label for="{{ $prefijo }}_estado" class="form-label">
@@ -105,6 +101,7 @@
     </select>
 
 </div>
+--}}
 
 {{-- fecha de inicio --}}
 <div class="mb-3">

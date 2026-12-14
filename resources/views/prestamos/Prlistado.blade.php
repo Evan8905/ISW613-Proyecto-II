@@ -4,6 +4,24 @@
 
 @section('content')
 
+{{-- muestra el mensaje cuando se crea un prestamo --}}
+@if (session('status'))
+    <div class="alert alert-success">
+        {{ session('status') }}
+    </div>
+@endif
+
+{{-- muestra los errores de validacion --}}
+@if ($errors->any())
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
     {{-- encabezado del modulo --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
 

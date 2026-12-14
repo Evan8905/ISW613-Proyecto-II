@@ -7,6 +7,10 @@ use App\Models\User;
 use App\Models\Equipo;
 use Illuminate\Http\Request;
 
+use Carbon\Carbon;
+use App\Services\Bitacora;
+
+
 // permite trabajar con consultas y transacciones
 use Illuminate\Support\Facades\DB;
 
@@ -15,6 +19,17 @@ use Illuminate\Validation\ValidationException;
 
 class PrestamosController extends Controller
 {
+
+    // guarda el servicio de bitacora para utilizarlo en el controlador
+    private Bitacora $bitacora;
+
+    // recibe el servicio de bitacora cuando laravel crea el controlador
+    public function __construct(Bitacora $bitacora)
+    {
+        // guarda el servicio recibido en la variable de la clase
+        $this->bitacora = $bitacora;
+    }
+
     // consulta los prestamos, usuarios y equipos para la vista
     public function index()
     {
@@ -67,6 +82,24 @@ class PrestamosController extends Controller
     // recibe y registra un prestamo con sus equipos
     public function crear(Request $request)
     {
+
+        // obtiene el usuario que tiene la sesion iniciada
+        $operador = $request->user();
+
+        // comprueba si el usuario de la sesion tiene el rol de operador
+        $esOperador = DB::table('roles')
+            ->where('id', $operador->rol_id)
+            ->where('nombre', 'Operador')
+            ->exists();
+
+        // si no es operador, vuelve al inicio
+        if (!$esOperador) {
+            return redirect()
+                ->route('dashboard')
+                ->with('error', 'No tienes permiso para crear préstamos.');
+        }
+
+
         // valida los datos que llegan desde el formulario
         $datos = $request->validate([
 
@@ -86,8 +119,7 @@ class PrestamosController extends Controller
             'fecha_fin' => 'required|date|after:fecha_inicio',
         ]);
 
-        // obtiene el usuario que tiene la sesion iniciada
-        $operador = $request->user();
+
 
         // guarda los equipos seleccionados en una variable
         $equipos = $datos['equipos'];
@@ -98,13 +130,14 @@ class PrestamosController extends Controller
         // inicia una transaccion para guardar todo junto
         DB::transaction(function () use ($datos, $operador, $equipos) {
 
-            // busca el usuario seleccionado
+            // busca el profesor seleccionado y comprueba que este activo
             $usuario = User::where('id', $datos['usuario_id'])
-
-                // comprueba que la cuenta este activa
                 ->where('estado', 1)
-
-                // obtiene el primer resultado
+                ->whereIn('rol_id', function ($consulta) {
+                    $consulta->select('id')
+                        ->from('roles')
+                        ->where('nombre', 'Profesor');
+                })
                 ->first();
 
             // comprueba si no se encontro un usuario activo
@@ -112,7 +145,7 @@ class PrestamosController extends Controller
 
                 // devuelve un error al formulario
                 throw ValidationException::withMessages([
-                    'usuario_id' => 'El usuario seleccionado no está activo.',
+                    'usuario_id' => 'El profesor seleccionado no existe o no está activo.',
                 ]);
             }
 
@@ -140,6 +173,31 @@ class PrestamosController extends Controller
                     ]);
                 }
 
+                // busca la categoria activa del equipo
+                $categoria = DB::table('categorias')
+                    ->where('id', $equipo->categoria_id)
+                    ->whereNull('eliminado_en')
+                    ->first();
+
+                // comprueba que exista la categoria
+                if (!$categoria) {
+                    throw ValidationException::withMessages([
+                        'equipos' => 'La categoría de uno de los equipos no está disponible.',
+                    ]);
+                }
+
+                // calcula la fecha maxima permitida por la categoria
+                $fechaMaxima = Carbon::parse($datos['fecha_inicio'])
+                    ->addDays($categoria->dias_max_prestamo);
+
+                // comprueba que la fecha final no supere el limite
+                if (Carbon::parse($datos['fecha_fin'])->greaterThan($fechaMaxima)) {
+                    throw ValidationException::withMessages([
+                        'fecha_fin' => 'El préstamo supera los días permitidos para uno de los equipos.',
+                    ]);
+                }
+
+
                 // consulta si el equipo tiene un prestamo en el mismo periodo
                 $traslape = DB::table('prestamos')
 
@@ -153,6 +211,9 @@ class PrestamosController extends Controller
 
                     // busca el equipo que se esta revisando
                     ->where('prestamo_detalle.equipo_id', $equipoId)
+
+                    // solo considera los equipos que aun no se han devuelto
+                    ->whereNull('prestamo_detalle.fecha_devolucion')
 
                     // revisa los estados que mantienen ocupado el equipo
                     ->whereIn('prestamos.estado', [
@@ -215,6 +276,24 @@ class PrestamosController extends Controller
                     'equipo_id' => $equipoId,
                 ]);
             }
+
+
+            // obtiene los datos del prestamo que se acaba de crear
+            $datosDespues = (object) $prestamo->getAttributes();
+
+            // agrega los equipos seleccionados a los datos de la bitacora
+            $datosDespues->equipos = $equipos;
+
+
+            // registra la creacion del prestamo en la bitacora
+            $this->bitacora->registrar(
+                $operador->id,
+                'crear',
+                'prestamos',
+                $prestamo->id,
+                null,
+                $datosDespues
+            );
 
             // al terminar sin errores la transaccion confirma los cambios
         });
