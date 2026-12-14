@@ -40,5 +40,10 @@ class AppServiceProvider extends ServiceProvider
          bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID
         );
 
+        // Permite gestionar equipos únicamente a un administrador activo.
+        Gate::define('gestionar-equipos', fn(User $user):
+            bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID
+        );
+
     }
 }

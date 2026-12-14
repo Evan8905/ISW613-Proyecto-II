@@ -154,7 +154,8 @@
                                             data-nombre="{{ $equipo->nombre }}"
                                             data-categoria-id="{{ $equipo->categoria_id }}"
                                             data-estado="{{ $equipo->estado }}"
-                                            data-version="{{ $equipo->version }}">
+                                            data-version="{{ $equipo->version }}"
+                                            data-url="{{ route('equipos.update', $equipo->id) }}">
 
                                         <i class="bi bi-pencil-square fs-5"></i>
 
@@ -277,6 +278,14 @@
     modalEditar.addEventListener('show.bs.modal', function (event) {
 
         const boton = event.relatedTarget;
+
+        // Asignar la ruta de actualización del equipo seleccionado.
+        document.getElementById('formEditarEquipo').action =
+            boton.dataset.url;
+
+        // Cargar la versión actual para controlar la concurrencia.
+        document.getElementById('editar_version').value =
+            boton.dataset.version;
 
         document.getElementById('editar_codigo').value =
             boton.dataset.codigo;

@@ -74,6 +74,16 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     // Consultar el listado de equipos mediante el controlador.
     Route::get('/equipos', [EquipoController::class, 'index'])
         ->name('equipos.index');
+    
+    // Registrar un nuevo equipo.
+    Route::post('/equipos', [EquipoController::class, 'store'])
+        ->middleware('can:gestionar-equipos')
+        ->name('equipos.store');
+        
+    // Actualizar los datos de un equipo existente.
+    Route::put('/equipos/{equipo}', [EquipoController::class, 'update'])
+        ->middleware('can:gestionar-equipos')
+        ->name('equipos.update');
 
     // muestra el listado de prestamos
     Route::get('/prestamos', [PrestamosController::class, 'index'])

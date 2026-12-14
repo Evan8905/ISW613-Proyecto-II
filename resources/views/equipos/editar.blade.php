@@ -25,8 +25,20 @@
 
             </div>
 
-            <form enctype="multipart/form-data"
+            {{-- Formulario para actualizar un equipo existente --}}
+            <form id="formEditarEquipo"
+                method="POST"
+                enctype="multipart/form-data"
                 class="d-flex flex-column overflow-hidden">
+
+                {{-- Protege el formulario contra solicitudes falsificadas (CSRF). --}}
+                @csrf
+
+                {{-- Indica a Laravel que la solicitud es de actualización. --}}
+                @method('PUT')
+
+                {{-- Versión del equipo para controlar la concurrencia. --}}
+                <input type="hidden" name="version" id="editar_version">
 
                 {{-- Contenido --}}
                 <div class="modal-body">
@@ -65,7 +77,7 @@
                         Cancelar
                     </button>
 
-                    <button type="button"
+                    <button type="submit"
                             class="btn btn-primary">
 
                         <i class="bi bi-floppy me-1"></i>
