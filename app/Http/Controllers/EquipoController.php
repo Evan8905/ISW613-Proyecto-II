@@ -12,27 +12,69 @@ use Illuminate\Http\Request;
 
 class EquipoController extends Controller
 {
-    /**
-     * Muestra el listado de equipos y las categorías disponibles.
-     */
+
+        /**
+         * Muestra el listado de equipos con búsqueda,
+         * filtro por categoría y paginación.
+         */
     public function index(Request $request)
     {
-        // Consultar los equipos con sus categorías e imágenes.
-        // SoftDeletes excluye automáticamente los equipos eliminados.
-        $equipos = Equipo::with(['categoria', 'imagenes'])
-            ->orderBy('nombre')
-            ->paginate(10);
+            // Validar los parámetros recibidos desde el listado.
+            $datos = $request->validate([
+                'buscar' => 'nullable|string|max:150',
+                'categoria_id' => [
+                    'nullable',
+                    'integer',
+                    Rule::exists('categorias', 'id')
+                        ->whereNull('eliminado_en'),
+                ],
+                'cantidad_equipos' => 'nullable|integer|in:5,10,20',
+                'page' => 'nullable|integer|min:1',
+            ]);
 
-        // Consultar únicamente las categorías que no han sido eliminadas.
-        $categorias = Categoria::whereNull('eliminado_en')
-            ->orderBy('nombre')
-            ->get();
+            // Obtener los filtros seleccionados.
+            // De momento esta seteada la paginacion en 5 para no tener que meter muchos registros
+            $buscar = $datos['buscar'] ?? '';
+            $categoriaId = $datos['categoria_id'] ?? null;
+            $cantidad = $datos['cantidad_equipos'] ?? 5; 
 
-        // Retornar la vista del listado y enviar los datos consultados.
-        return view('equipos.listado', compact(
-            'equipos',
-            'categorias'
-        ));
+            // Preparar la consulta de equipos.
+            $consulta = Equipo::with(['categoria', 'imagenes']);
+
+            // Buscar equipos por código o nombre.
+            if ($buscar !== '') {
+                $consulta->where(function ($query) use ($buscar) {
+                    $query->where('codigo', 'like', '%' . $buscar . '%')
+                        ->orWhere('nombre', 'like', '%' . $buscar . '%');
+                });
+            }
+
+            // Filtrar por la categoría seleccionada.
+            if ($categoriaId !== null) {
+                $consulta->where('categoria_id', $categoriaId);
+            }
+
+            // Ordenar y paginar los resultados conservando los filtros.
+            $equipos = $consulta
+                ->orderBy('nombre')
+                ->orderBy('id')
+                ->paginate($cantidad)
+                ->appends($datos);
+
+            // Consultar las categorías que no han sido eliminadas.
+            $categorias = Categoria::whereNull('eliminado_en')
+                ->orderBy('nombre')
+                ->get();
+
+            // Enviar los resultados y filtros a la vista.
+            return view('equipos.listado', compact(
+                'equipos',
+                'categorias',
+                'buscar',
+                'categoriaId',
+                'cantidad'
+            ));
+        
     }
 
     /**

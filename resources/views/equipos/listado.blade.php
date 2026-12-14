@@ -16,8 +16,10 @@
         </button>
 
     </div>
-    {{-- Filtros de búsqueda --}}
-    <div class="row g-2 mb-4">
+    {{-- Formulario de búsqueda y filtros de equipos --}}
+    <form action="{{ route('equipos.index') }}"
+        method="GET"
+        class="row g-2 mb-4">
 
         {{-- Buscador --}}
         <div class="col-12 col-md-7">
@@ -33,6 +35,7 @@
                        id="buscar"
                        name="buscar"
                        aria-label="Buscar equipo"
+                       value="{{ $buscar }}"
                        placeholder="Buscar por código o nombre...">
 
             </div>
@@ -49,7 +52,8 @@
                 <option value="">Todas las categorías</option>
                 {{-- Cargar las categorías disponibles desde la base de datos --}}
                 @foreach ($categorias as $categoria)
-                    <option value="{{ $categoria->id }}">
+                    <option value="{{ $categoria->id }}"
+                         @selected((string) $categoriaId === (string) $categoria->id)>
                         {{ $categoria->nombre }}
                     </option>
                 @endforeach
@@ -61,14 +65,14 @@
         {{-- Botón buscar --}}
         <div class="col-12 col-md-2">
 
-            <button type="button"
+            <button type="submit"
                     class="btn btn-primary w-100">
                 Buscar
             </button>
 
         </div>
 
-    </div>
+    </form>
 
 
     {{-- Tabla de equipos --}}
@@ -201,62 +205,13 @@
         </div>
 
     </div>
-    {{-- Contador y paginación --}}
+    {{-- Contador y paginación dinámica --}}
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-        <span class="text-muted">
-           {{--  Mostrando 1 a 4 de 24 equipos--}}
-        </span>
-
-        <nav aria-label="Paginación de equipos">
-
-            <ul class="pagination mb-0 gap-1">
-
-                <li class="page-item disabled">
-                    <button type="button"
-                            class="page-link rounded"
-                            aria-label="Página anterior"
-                            disabled>
-
-                        <i class="bi bi-chevron-left"></i>
-
-                    </button>
-                </li>
-
-                <li class="page-item active">
-                    <span class="page-link rounded"
-                          aria-current="page">
-                        1
-                    </span>
-                </li>
-
-                <li class="page-item">
-                    <button type="button"
-                            class="page-link rounded">
-                        2
-                    </button>
-                </li>
-
-                <li class="page-item">
-                    <button type="button"
-                            class="page-link rounded">
-                        3
-                    </button>
-                </li>
-
-                <li class="page-item">
-                    <button type="button"
-                            class="page-link rounded"
-                            aria-label="Página siguiente">
-
-                        <i class="bi bi-chevron-right"></i>
-
-                    </button>
-                </li>
-
-            </ul>
-
-        </nav>
+        {{-- Paginación dinámica de equipos --}}
+        <div class="w-100">
+            {{ $equipos->links('pagination::bootstrap-5') }}
+        </div>
 
     </div>
 
