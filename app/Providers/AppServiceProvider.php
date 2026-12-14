@@ -46,6 +46,15 @@ class AppServiceProvider extends ServiceProvider
             bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID
         );
 
+        // Permite consultar equipos a administradores y operadores activos.
+        Gate::define('consultar-equipos', fn(User $user):
+            bool => $user->estado && in_array(
+                (int) $user->rol_id,
+                [User::ADMIN_ROLE_ID, 2],
+                true
+            )
+        );
+
         // Utilizar Bootstrap 5 para los controles de paginación.
         Paginator::useBootstrapFive();
 

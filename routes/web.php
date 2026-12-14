@@ -72,8 +72,9 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     });
 
     // Gestión de equipos
-    // Consultar el listado de equipos mediante el controlador.
+// Consultar equipos únicamente con el permiso correspondiente.
     Route::get('/equipos', [EquipoController::class, 'index'])
+        ->middleware('can:consultar-equipos')
         ->name('equipos.index');
 
     // Registrar un nuevo equipo.

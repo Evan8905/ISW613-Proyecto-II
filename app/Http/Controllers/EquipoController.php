@@ -7,12 +7,28 @@ use App\Models\Equipo;
 use App\Models\Categoria;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Cookie;
+use App\Services\Bitacora;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 // Permite recibir los datos de las solicitudes HTTP
 use Illuminate\Http\Request;
 
 class EquipoController extends Controller
 {
+    // Servicio encargado de registrar las operaciones en bitácora.
+    public function __construct(private Bitacora $bitacora) { }
+
+    // Campos del equipo que serán registrados en bitácora.
+    private const CAMPOS = [
+        'id',
+        'categoria_id',
+        'codigo',
+        'nombre',
+        'estado',
+        'version',
+        'eliminado_en',
+    ];
 
         /**
          * Muestra el listado de equipos con búsqueda,
@@ -111,10 +127,29 @@ class EquipoController extends Controller
                 'required',
                 Rule::in(['Disponible', 'Prestado', 'Mantenimiento']),
             ],
-        ]);
+        ], $this->mensajesValidacion());
 
-        // Registrar el equipo con los datos validados.
-        Equipo::create($datos);
+        // Registrar el equipo y su auditoría dentro de una transacción.
+        DB::transaction(function () use ($request, $datos) {
+
+            // Registrar el equipo con los datos validados.
+            $equipo = Equipo::create($datos);
+
+            // Consultar los valores definitivos del equipo registrado.
+            $despues = DB::table('equipos')
+                ->where('id', $equipo->id)
+                ->first(self::CAMPOS);
+
+            // Registrar la creación del equipo en bitácora.
+            $this->bitacora->registrar(
+                $request->user()->id,
+                'crear',
+                'equipos',
+                $equipo->id,
+                null,
+                $despues
+            );
+        });
 
         // Regresar al listado con un mensaje de confirmación.
         return redirect()->route('equipos.index')
@@ -150,18 +185,57 @@ class EquipoController extends Controller
             ],
 
             'version' => 'required|integer|min:1',
-        ]);
+        ], $this->mensajesValidacion());
 
         // Separar la versión utilizada para controlar la concurrencia.
         $version = $datos['version'];
         unset($datos['version']);
 
-        // Actualizar únicamente si la versión del equipo no ha cambiado.
-        $actualizado = Equipo::where('id', $equipo->id)
-            ->where('version', $version)
-            ->update(array_merge($datos, [
-                'version' => $version + 1,
-            ]));
+        // Actualizar el equipo y registrar la auditoría en una transacción.
+        $actualizado = DB::transaction(function () use (
+            $request, $equipo, $datos, $version
+        ) {
+
+            // Obtener y bloquear los valores anteriores del equipo.
+            $antes = DB::table('equipos')
+                ->where('id', $equipo->id)
+                ->whereNull('eliminado_en')
+                ->lockForUpdate()
+                ->first(self::CAMPOS);
+
+            // Verificar que el equipo exista y conserve su versión.
+            if ($antes === null || (int) $antes->version !== (int) $version) {
+                return 0;
+            }
+
+            // Actualizar el equipo e incrementar su versión.
+            $resultado = Equipo::where('id', $equipo->id)
+                ->where('version', $version)
+                ->update(array_merge($datos, [
+                    'version' => $version + 1,
+                ]));
+
+            if ($resultado === 0) {
+                return 0;
+            }
+
+            // Obtener los valores posteriores a la actualización.
+            $despues = DB::table('equipos')
+                ->where('id', $equipo->id)
+                ->first(self::CAMPOS);
+
+            // Registrar la actualización en bitácora.
+            $this->bitacora->registrar(
+                $request->user()->id,
+                'actualizar',
+                'equipos',
+                $equipo->id,
+                $antes,
+                $despues
+            );
+
+            return $resultado;
+        });
 
         // Evitar sobrescribir modificaciones realizadas por otro usuario.
         if ($actualizado === 0) {
@@ -177,15 +251,89 @@ class EquipoController extends Controller
     }
 
     /**
-     * Elimina lógicamente un equipo.
+     * Elimina lógicamente un equipo y registra la auditoría.
      */
-    public function destroy(Equipo $equipo)
+    public function destroy(Request $request, Equipo $equipo)
     {
-        // Realizar la eliminación lógica del equipo.
-        $equipo->delete();
+        DB::transaction(function () use ($request, $equipo) {
+
+            // Obtener y bloquear los valores anteriores del equipo.
+            $antes = DB::table('equipos')
+                ->where('id', $equipo->id)
+                ->whereNull('eliminado_en')
+                ->lockForUpdate()
+                ->first(self::CAMPOS);
+
+            // Verificar que el equipo no haya sido eliminado.
+            abort_if($antes === null, 404);
+
+            // Verificar si el equipo está asociado a préstamos activos.
+            $tienePrestamosActivos = DB::table('prestamo_detalle')
+                ->join('prestamos', 'prestamos.id', '=', 'prestamo_detalle.prestamo_id')
+                ->where('prestamo_detalle.equipo_id', $equipo->id)
+                ->whereIn('prestamos.estado', [
+                    'solicitado',
+                    'aprobado',
+                    'entregado',
+                ])
+                ->exists();
+
+            // Impedir la eliminación de equipos con préstamos activos.
+            if ($tienePrestamosActivos) {
+                throw ValidationException::withMessages([
+                    'equipo' => 'No se puede eliminar el equipo porque tiene préstamos activos.',
+                ]);
+            }
+
+            // Realizar la eliminación lógica del equipo.
+            $equipo->delete();
+
+            // Obtener los valores posteriores a la eliminación.
+            $despues = DB::table('equipos')
+                ->where('id', $equipo->id)
+                ->first(self::CAMPOS);
+
+            // Registrar la eliminación en bitácora.
+            $this->bitacora->registrar(
+                $request->user()->id,
+                'eliminar',
+                'equipos',
+                $equipo->id,
+                $antes,
+                $despues
+            );
+        });
 
         // Regresar al listado con un mensaje de confirmación.
         return redirect()->route('equipos.index')
             ->with('status', 'Equipo eliminado correctamente.');
+    }
+
+    /**
+     * Mensajes personalizados para las validaciones de equipos.
+     */
+    private function mensajesValidacion(): array
+    {
+        return [
+            'codigo.required' => 'El código del equipo es obligatorio.',
+            'codigo.string' => 'El código debe ser una cadena de texto.',
+            'codigo.max' => 'El código no puede superar los 50 caracteres.',
+            'codigo.unique' => 'El código del equipo ya existe.',
+
+            'nombre.required' => 'El nombre del equipo es obligatorio.',
+            'nombre.string' => 'El nombre debe ser una cadena de texto.',
+            'nombre.max' => 'El nombre no puede superar los 150 caracteres.',
+
+            'categoria_id.required' => 'Debe seleccionar una categoría.',
+            'categoria_id.integer' => 'La categoría seleccionada no es válida.',
+            'categoria_id.exists' => 'La categoría seleccionada no existe o fue eliminada.',
+
+            'estado.required' => 'Debe seleccionar un estado.',
+            'estado.in' => 'El estado seleccionado no es válido.',
+
+            'version.required' => 'No se recibió la versión del equipo.',
+            'version.integer' => 'La versión del equipo no es válida.',
+            'version.min' => 'La versión del equipo no es válida.',
+        ];
     }
 }

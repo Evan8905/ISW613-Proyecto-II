@@ -3,6 +3,38 @@
 @section('title', 'Gestión de equipos')
 
 @section('content')
+
+    {{-- Mensajes de éxito --}}
+    @if (session('status'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+
+            {{ session('status') }}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+
+        </div>
+    @endif
+
+    {{-- Mensajes de error --}}
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+
+            @foreach ($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+
+        </div>
+    @endif
     {{-- Encabezado del módulo --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
 
