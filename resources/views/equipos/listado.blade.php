@@ -22,7 +22,7 @@
         class="row g-2 mb-4">
 
         {{-- Buscador --}}
-        <div class="col-12 col-md-7">
+        <div class="col-12 col-md-5">
 
             <div class="input-group">
 
@@ -55,6 +55,24 @@
                     <option value="{{ $categoria->id }}"
                          @selected((string) $categoriaId === (string) $categoria->id)>
                         {{ $categoria->nombre }}
+                    </option>
+                @endforeach
+
+            </select>
+
+        </div>
+        {{-- Selector de cantidad de registros por página --}}
+        <div class="col-12 col-md-2">
+
+            <select class="form-select"
+                    id="cantidad_equipos"
+                    name="cantidad_equipos"
+                    aria-label="Registros por página">
+
+                @foreach ([5, 10, 20] as $opcion)
+                    <option value="{{ $opcion }}"
+                        @selected((int) $cantidad === $opcion)>
+                        {{ $opcion }} registros
                     </option>
                 @endforeach
 

@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 use App\Models\Equipo;
 use App\Models\Categoria;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Cookie;
 
 // Permite recibir los datos de las solicitudes HTTP
 use Illuminate\Http\Request;
@@ -33,10 +34,22 @@ class EquipoController extends Controller
             ]);
 
             // Obtener los filtros seleccionados.
-            // De momento esta seteada la paginacion en 5 para no tener que meter muchos registros
             $buscar = $datos['buscar'] ?? '';
             $categoriaId = $datos['categoria_id'] ?? null;
-            $cantidad = $datos['cantidad_equipos'] ?? 5; 
+            // Recuperar la cantidad de registros guardada en la cookie.
+            $cantidad = (int) $request->cookie('cantidad_equipos', 10);
+
+            // Validar que la preferencia contenga un valor permitido.
+            if (!in_array($cantidad, [5, 10, 20], true)) {
+                $cantidad = 10;
+            }
+
+            // Guardar la cantidad seleccionada durante 30 días.
+            if (isset($datos['cantidad_equipos'])) {
+                $cantidad = (int) $datos['cantidad_equipos'];
+
+                Cookie::queue('cantidad_equipos', (string) $cantidad, 60 * 24 * 30);
+            }
 
             // Preparar la consulta de equipos.
             $consulta = Equipo::with(['categoria', 'imagenes']);
