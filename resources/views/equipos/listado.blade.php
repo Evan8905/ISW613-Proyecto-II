@@ -221,6 +221,10 @@
                                             data-categoria-id="{{ $equipo->categoria_id }}"
                                             data-estado="{{ $equipo->estado }}"
                                             data-version="{{ $equipo->version }}"
+                                            data-imagenes="{{ $equipo->imagenes->map(fn ($imagen) => [
+                                                'id' => $imagen->id,
+                                                'url' => route('equipos.imagenes.show', $imagen->id)
+                                            ])->toJson() }}"
                                             data-url="{{ route('equipos.update', $equipo->id) }}">
 
                                         <i class="bi bi-pencil-square fs-5"></i>
@@ -319,7 +323,40 @@
             boton.dataset.estado;
 
         document.getElementById('editar_imagenes').value = '';
+        // Recuperar las imágenes actuales del equipo.
+        const imagenes = JSON.parse(boton.dataset.imagenes || '[]');
 
+        const contenedor = document.getElementById('editar_imagenes_actuales');
+        const sinImagenes = document.getElementById('editar_sin_imagenes');
+
+        // Limpiar las imágenes del equipo anterior.
+        contenedor.replaceChildren();
+
+        // Mostrar el mensaje únicamente si no existen imágenes.
+        sinImagenes.classList.toggle('d-none', imagenes.length > 0);
+
+        // Mostrar las imágenes existentes.
+        imagenes.forEach(imagen => {
+
+            const columna = document.createElement('div');
+            columna.className = 'col-6 col-md-3';
+
+            const tarjeta = document.createElement('div');
+            tarjeta.className = 'border rounded p-2 text-center';
+
+            const img = document.createElement('img');
+
+            img.src = imagen.url;
+            img.alt = 'Imagen del equipo';
+            img.className = 'img-fluid rounded';
+            img.style.width = '100%';
+            img.style.height = '120px';
+            img.style.objectFit = 'contain';
+
+            tarjeta.appendChild(img);
+            columna.appendChild(tarjeta);
+            contenedor.appendChild(columna);
+        });
     });
 
     // Modal de detalle
