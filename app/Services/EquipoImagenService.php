@@ -11,7 +11,7 @@ class EquipoImagenService
     /**
      * Metodo para guardar las imagenes de los equipos.
      */
-    public function guardar(Equipo $equipo, array $imagenes): void
+    public function guardar(Equipo $equipo, array $imagenes): array
     {
         $rutasGuardadas = [];
         try{
@@ -28,6 +28,22 @@ class EquipoImagenService
         } catch (\Throwable $e) {
             Storage::disk('local')->delete($rutasGuardadas);
             throw $e;
+        }
+
+        return $rutasGuardadas;
+    }
+
+    /**
+     * Elimina los archivos de imágenes del almacenamiento privado.
+     */
+    public function eliminar(array $rutas): void
+    {
+        if (!empty($rutas)) {
+            if (!Storage::disk('local')->delete($rutas)) {
+                throw new RuntimeException(
+                    'No se pudieron eliminar todos los archivos de imágenes.'
+                );
+            }
         }
     }
 }

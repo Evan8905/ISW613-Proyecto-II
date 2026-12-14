@@ -136,27 +136,50 @@ class EquipoController extends Controller
         $imagenes = $datos['imagenes'] ?? [];
         unset($datos['imagenes']);
 
-        // Registrar el equipo y su auditoría dentro de una transacción.
-        DB::transaction(function () use ($request, $datos, $imagenes) {
+        // Conservar las rutas de las imágenes nuevas.
+            $rutasGuardadas = [];
 
-            // Registrar el equipo con los datos validados.
-            $equipo = Equipo::create($datos);
-            $this->equipoImagenService->guardar($equipo, $imagenes);
-            // Consultar los valores definitivos del equipo registrado.
-            $despues = DB::table('equipos')
-                ->where('id', $equipo->id)
-                ->first(self::CAMPOS);
+            try {
 
-            // Registrar la creación del equipo en bitácora.
-            $this->bitacora->registrar(
-                $request->user()->id,
-                'crear',
-                'equipos',
-                $equipo->id,
-                null,
-                $despues
-            );
-        });
+                // Registrar el equipo y su auditoría dentro de una transacción.
+                DB::transaction(function () use (
+                    $request, $datos, $imagenes, &$rutasGuardadas
+                ) {
+
+                    // Registrar el equipo con los datos validados.
+                    $equipo = Equipo::create($datos);
+
+                    // Guardar las imágenes y recuperar sus rutas.
+                    $rutasGuardadas = $this->equipoImagenService
+                        ->guardar($equipo, $imagenes);
+
+                    // Consultar los valores definitivos del equipo registrado.
+                    $despues = DB::table('equipos')
+                        ->where('id', $equipo->id)
+                        ->first(self::CAMPOS);
+
+                    // Registrar la creación del equipo en bitácora.
+                    $this->bitacora->registrar(
+                        $request->user()->id,
+                        'crear',
+                        'equipos',
+                        $equipo->id,
+                        null,
+                        $despues
+                    );
+                });
+
+            } catch (\Throwable $e) {
+
+                // Eliminar las imágenes nuevas si falla la transacción.
+                try {
+                    $this->equipoImagenService->eliminar($rutasGuardadas);
+                } catch (\Throwable $errorLimpieza) {
+                    report($errorLimpieza);
+                }
+
+                throw $e;
+            }
 
         // Regresar al listado con un mensaje de confirmación.
         return redirect()->route('equipos.index')
@@ -194,6 +217,8 @@ class EquipoController extends Controller
             'version' => 'required|integer|min:1',
             'imagenes' => 'nullable|array|max:10',
             'imagenes.*' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'imagenes_eliminar' => 'nullable|array|max:10',
+            'imagenes_eliminar.*' => 'required|integer|distinct',
         ], $this->mensajesValidacion());
 
         // Separar la versión utilizada para controlar la concurrencia.
@@ -204,10 +229,20 @@ class EquipoController extends Controller
         $imagenes = $datos['imagenes'] ?? [];
         unset($datos['imagenes']);
 
+        // Separar las imágenes seleccionadas para eliminar.
+        $imagenesEliminar = $datos['imagenes_eliminar'] ?? [];
+        unset($datos['imagenes_eliminar']);
+
+        // Rutas de las imágenes que serán eliminadas.
+        $rutasEliminar = [];
+        $rutasGuardadas = [];
+
         // Actualizar el equipo y registrar la auditoría en una transacción.
-        $actualizado = DB::transaction(function () use (
-            $request, $equipo, $datos, $version, $imagenes
-        ) {
+        try {
+            $actualizado = DB::transaction(function () use (
+                $request, $equipo, $datos, $version, $imagenes,
+                $imagenesEliminar, &$rutasEliminar, &$rutasGuardadas
+            ) {
 
             // Obtener y bloquear los valores anteriores del equipo.
             $antes = DB::table('equipos')
@@ -231,6 +266,27 @@ class EquipoController extends Controller
             if ($resultado === 0) {
                 return 0;
             }
+
+            // Consultar las imágenes seleccionadas para eliminar.
+            $seleccionadas = $equipo->imagenes()
+                ->whereIn('id', $imagenesEliminar)
+                ->get();
+
+            // Verificar que todas las imágenes pertenezcan al equipo.
+            if ($seleccionadas->count() !== count($imagenesEliminar)) {
+                throw ValidationException::withMessages([
+                    'imagenes_eliminar' => 'Las imágenes seleccionadas no son válidas.',
+                ]);
+            }
+
+            // Conservar las rutas para eliminar los archivos físicos.
+            $rutasEliminar = $seleccionadas->pluck('ruta')->all();
+
+            // Eliminar los registros de las imágenes.
+            $equipo->imagenes()
+                ->whereIn('id', $imagenesEliminar)
+                ->delete();
+
             // Validar la cantidad total de imágenes del equipo.
             if ($equipo->imagenes()->count() + count($imagenes) > 10) {
                 throw ValidationException::withMessages([
@@ -239,7 +295,8 @@ class EquipoController extends Controller
             }
 
             // Almacenar las nuevas imágenes del equipo.
-            $this->equipoImagenService->guardar($equipo, $imagenes);
+            $rutasGuardadas = $this->equipoImagenService
+                ->guardar($equipo, $imagenes);
 
             // Obtener los valores posteriores a la actualización.
             $despues = DB::table('equipos')
@@ -256,14 +313,38 @@ class EquipoController extends Controller
                 $despues
             );
 
-            return $resultado;
+        return $resultado;
         });
+
+    } catch (\Throwable $e) {
+
+        // Eliminar únicamente las imágenes nuevas si falla la transacción.
+        try {
+            $this->equipoImagenService->eliminar($rutasGuardadas);
+        } catch (\Throwable $errorLimpieza) {
+            report($errorLimpieza);
+        }
+
+        throw $e;
+    }
 
         // Evitar sobrescribir modificaciones realizadas por otro usuario.
         if ($actualizado === 0) {
             return redirect()->route('equipos.index')
                 ->withErrors([
                     'equipo' => 'El equipo fue modificado por otro usuario.',
+                ]);
+        }
+
+        // Eliminar los archivos físicos después de confirmar la transacción.
+        try {
+            $this->equipoImagenService->eliminar($rutasEliminar);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return redirect()->route('equipos.index')
+                ->withErrors([
+                    'imagenes' => 'El equipo fue actualizado, pero ocurrió un error al eliminar los archivos físicos.',
                 ]);
         }
 

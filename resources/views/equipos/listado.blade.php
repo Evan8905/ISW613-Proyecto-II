@@ -352,8 +352,41 @@
             img.style.width = '100%';
             img.style.height = '120px';
             img.style.objectFit = 'contain';
-
+            
             tarjeta.appendChild(img);
+
+            // Botón para eliminar la imagen.
+            const botonEliminar = document.createElement('button');
+
+            botonEliminar.type = 'button';
+            botonEliminar.className = 'btn btn-outline-danger btn-sm w-100 mt-2';
+            botonEliminar.innerHTML = '<i class="bi bi-trash"></i> Eliminar';
+
+            // Marcar la imagen para su eliminación.
+            botonEliminar.addEventListener('click', function () {
+
+                if (!confirm('¿Está seguro que desea eliminar esta imagen?')) {
+                    return;
+                }
+
+                const input = document.createElement('input');
+
+                input.type = 'hidden';
+                input.name = 'imagenes_eliminar[]';
+                input.value = imagen.id;
+
+                contenedor.appendChild(input);
+
+                columna.remove();
+
+                // Mostrar mensaje si no quedan imágenes visibles.
+                sinImagenes.classList.toggle(
+                    'd-none',
+                    contenedor.querySelector('img') !== null
+                );
+            });
+
+            tarjeta.appendChild(botonEliminar);
             columna.appendChild(tarjeta);
             contenedor.appendChild(columna);
         });
