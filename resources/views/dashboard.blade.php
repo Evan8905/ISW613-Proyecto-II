@@ -274,7 +274,30 @@
                         <a href="{{ route('prestamos.index') }}" class="module-link">
                             Acceder
                             <i class="bi bi-arrow-right ms-1"></i>
-                            </a>
+                        </a>
+
+                    </div>
+
+                </div>
+
+                <div class="col-12 col-md-6 col-lg-4">
+
+                    <div class="quick-access-card">
+
+                        <div class="module-icon">
+                            <i class="bi bi-calendar-week"></i>
+                        </div>
+
+                        <h2 class="module-title">Calendario</h2>
+
+                        <p class="module-description">
+                            Consulta la disponibilidad de los equipos.
+                        </p>
+
+                        <a href="{{ route('calendario.index') }}" class="module-link">
+                            Acceder
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
 
                     </div>
 

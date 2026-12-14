@@ -141,3 +141,20 @@
     @include('prestamos.Prcrear')
 
 @endsection
+
+@section('scripts')
+
+    @if ($equipoSeleccionado && $fechaSeleccionada)
+
+        <script>
+            // abre el modal cuando se llega desde el calendario
+            const modalCrearPrestamo = new bootstrap.Modal(
+                document.getElementById('modalCrearPrestamo')
+            );
+
+            modalCrearPrestamo.show();
+        </script>
+
+    @endif
+
+@endsection

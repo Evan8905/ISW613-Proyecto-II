@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use App\Models\Equipo;
 use App\Services\Disponibilidad;
+use App\Models\Categoria;
 
 use Illuminate\Http\Request;
 
@@ -15,6 +16,7 @@ class CalendarioController extends Controller
         // valida la fecha recibida por la direccion
         $datos = $request->validate([
             'fecha' => 'nullable|date_format:Y-m-d',
+            'categoria_id' => 'nullable|integer|min:1',
         ]);
 
         // usa la fecha recibida o la fecha actual
@@ -35,8 +37,24 @@ class CalendarioController extends Controller
             $dias[] = $inicioSemana->copy()->addDays($numero);
         }
 
-        // consulta los equipos que no estan eliminados
-        $equipos = Equipo::orderBy('nombre')->get();
+        // obtiene la categoria seleccionada
+        $categoriaId = $datos['categoria_id'] ?? null;
+
+        // consulta las categorias que no estan eliminadas
+        $categorias = Categoria::whereNull('eliminado_en')
+            ->orderBy('nombre')
+            ->get();
+
+        // prepara la consulta de equipos
+        $consultaEquipos = Equipo::orderBy('nombre');
+
+        // filtra si se selecciono una categoria
+        if ($categoriaId !== null) {
+            $consultaEquipos->where('categoria_id', $categoriaId);
+        }
+
+        // obtiene los equipos
+        $equipos = $consultaEquipos->get();
 
         // guarda la disponibilidad de cada equipo por dia
         $ocupados = [];
@@ -50,7 +68,7 @@ class CalendarioController extends Controller
                 // prepara el inicio y el fin del dia
                 $inicioDia = $dia->copy()->startOfDay();
                 $finDia = $inicioDia->copy()->addDay();
-    
+
                 // usa la fecha como clave
                 $fechaDia = $dia->format('Y-m-d');
 
@@ -70,6 +88,8 @@ class CalendarioController extends Controller
             'dias' => $dias,
             'equipos' => $equipos,
             'ocupados' => $ocupados,
+            'categorias' => $categorias,
+            'categoriaId' => $categoriaId,
         ]);
     }
 }

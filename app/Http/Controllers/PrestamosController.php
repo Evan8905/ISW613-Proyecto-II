@@ -31,8 +31,15 @@ class PrestamosController extends Controller
     }
 
     // consulta los prestamos, usuarios y equipos para la vista
-    public function index()
+    public function index(Request $request)
     {
+
+        // valida el equipo y la fecha recibidos desde el calendario
+        $seleccion = $request->validate([
+            'equipo_id' => 'nullable|integer|exists:equipos,id',
+            'fecha' => 'nullable|date_format:Y-m-d',
+        ]);
+
         // consulta los prestamos y los nombres del usuario y operador
         $prestamos = DB::table('prestamos')
             ->join('usuarios as usuario', 'prestamos.usuario_id', '=', 'usuario.id')
@@ -74,7 +81,9 @@ class PrestamosController extends Controller
             'prestamos' => $prestamos,
             'profesores' => $profesores,
             'operadores' => $operadores,
-            'equipos' => $equipos
+            'equipos' => $equipos,
+            'equipoSeleccionado' => $seleccion['equipo_id'] ?? null,
+            'fechaSeleccionada' => $seleccion['fecha'] ?? null,
         ]);
     }
 

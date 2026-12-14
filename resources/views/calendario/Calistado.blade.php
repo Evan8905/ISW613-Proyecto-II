@@ -16,7 +16,8 @@
 
         {{-- abre la semana anterior --}}
         <a href="{{ route('calendario.index', [
-        'fecha' => $inicioSemana->copy()->subWeek()->format('Y-m-d')
+        'fecha' => $inicioSemana->copy()->subWeek()->format('Y-m-d'),
+        'categoria_id' => $categoriaId
     ]) }}" class="btn btn-outline-primary">
             Semana anterior
         </a>
@@ -29,12 +30,49 @@
 
         {{-- abre la semana siguiente --}}
         <a href="{{ route('calendario.index', [
-        'fecha' => $inicioSemana->copy()->addWeek()->format('Y-m-d')
+        'fecha' => $inicioSemana->copy()->addWeek()->format('Y-m-d'),
+        'categoria_id' => $categoriaId
     ]) }}" class="btn btn-outline-primary">
             Semana siguiente
         </a>
 
     </div>
+
+    {{-- filtro por categoria --}}
+    <form action="{{ route('calendario.index') }}" method="get" class="row g-2 mb-4">
+
+        {{-- conserva la semana que se esta consultando --}}
+        <input type="hidden" name="fecha" value="{{ $inicioSemana->format('Y-m-d') }}">
+
+        <div class="col-12 col-md-4">
+
+            <label for="categoria_id" class="form-label">
+                Categoría
+            </label>
+
+            <select id="categoria_id" name="categoria_id" class="form-select">
+
+                <option value="">Todas las categorías</option>
+
+                @foreach ($categorias as $categoria)
+                    <option value="{{ $categoria->id }}" @selected((string) $categoriaId === (string) $categoria->id)>
+                        {{ $categoria->nombre }}
+                    </option>
+                @endforeach
+
+            </select>
+
+        </div>
+
+        <div class="col-12 col-md-2 d-flex align-items-end">
+
+            <button type="submit" class="btn btn-primary w-100">
+                Filtrar
+            </button>
+
+        </div>
+
+    </form>
 
     {{-- tabla de equipos y dias --}}
     <div class="card shadow-sm">
@@ -73,19 +111,10 @@
 
                                 <td>
 
-                                    @if ($ocupados[$equipo->id][$dia->format('Y-m-d')])
-
-                                        <span class="text-danger">
-                                            Ocupado
-                                        </span>
-
-                                    @else
-
-                                        <span class="text-success">
-                                            Disponible
-                                        </span>
-
-                                    @endif
+                                    @include('calendario.disponibilidad', [
+                                    'ocupado' => $ocupados[$equipo->id][$dia->format('Y-m-d')],
+                                    'equipoId' => $equipo->id,
+                                    'fecha' => $dia->format('Y-m-d')])
 
                                 </td>
 

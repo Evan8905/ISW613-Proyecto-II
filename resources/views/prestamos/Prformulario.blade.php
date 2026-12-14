@@ -13,7 +13,7 @@
 
         <option value="">Seleccione un profesor</option>
 
-        @foreach ($profesores ?? [] as  $profesor)
+        @foreach ($profesores ?? [] as $profesor)
             <option value="{{ $profesor->id }}" @selected((string) old('usuario_id', $datos->usuario_id ?? '') === (string) $profesor->id)>
                 {{ $profesor->nombre }}
             </option>
@@ -29,10 +29,7 @@
         Estado del préstamo
     </label>
 
-    <input type="text"
-           class="form-control"
-           value="Solicitado"
-           readonly>
+    <input type="text" class="form-control" value="Solicitado" readonly>
 
 </div>
 
@@ -43,14 +40,10 @@
         Equipos <span class="text-danger">*</span>
     </label>
 
-    <select class="form-select"
-            id="{{ $prefijo }}_equipos"
-            name="equipos[]"
-            multiple
-            required>
+    <select class="form-select" id="{{ $prefijo }}_equipos" name="equipos[]" multiple required>
 
         @foreach ($equipos ?? [] as $equipo)
-            <option value="{{ $equipo->id }}">
+            <option value="{{ $equipo->id }}" @selected(in_array($equipo->id, old('equipos', [$equipoSeleccionado ?? null])))>
                 {{ $equipo->codigo }} - {{ $equipo->nombre }}
             </option>
         @endforeach
@@ -109,9 +102,9 @@
         Fecha de inicio <span class="text-danger">*</span>
     </label>
 
-    <input type="datetime-local" class="form-control" id="{{ $prefijo }}_fecha_inicio" name="fecha_inicio"
-        value="{{ old('fecha_inicio', isset($datos->fecha_inicio) ? date('Y-m-d\TH:i', strtotime($datos->fecha_inicio)) : '') }}"
-        required>
+    <input type="datetime-local" class="form-control" id="{{ $prefijo }}_fecha_inicio" name="fecha_inicio" value="{{ old('fecha_inicio', isset($datos->fecha_inicio)
+    ? date('Y-m-d\TH:i', strtotime($datos->fecha_inicio))
+    : (isset($fechaSeleccionada) ? $fechaSeleccionada . 'T00:00' : '')) }}" required>
 </div>
 
 {{-- fecha de fin --}}
