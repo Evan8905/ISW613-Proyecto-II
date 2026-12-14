@@ -201,7 +201,8 @@
                                             data-codigo="{{ $equipo->codigo }}"
                                             data-nombre="{{ $equipo->nombre }}"
                                             data-categoria="{{ $equipo->categoria?->nombre ?? 'Sin categoría' }}"
-                                            data-estado="{{ $equipo->estado }}">
+                                            data-estado="{{ $equipo->estado }}"
+                                            data-imagenes="{{ $equipo->imagenes->map(fn ($imagen) => route('equipos.imagenes.show', $imagen->id))->toJson() }}">
 
                                         <i class="bi bi-eye fs-5"></i>
 
@@ -339,6 +340,52 @@
 
         document.getElementById('detalle_estado').textContent =
             boton.dataset.estado;
+
+        // Recuperar las imágenes del equipo seleccionado.
+        const imagenes = JSON.parse(boton.dataset.imagenes || '[]');
+
+        // Obtener los elementos del carrusel.
+        const carrusel = document.getElementById('carruselDetalleEquipo');
+        const contenedor = document.getElementById('detalle_carrusel_imagenes');
+        const sinImagenes = document.getElementById('detalle_sin_imagenes');
+
+        // Reiniciar el carrusel anterior.
+        bootstrap.Carousel.getInstance(carrusel)?.dispose();
+        contenedor.replaceChildren();
+
+        // Mostrar u ocultar el carrusel según existan imágenes.
+        carrusel.classList.toggle('d-none', imagenes.length === 0);
+        sinImagenes.classList.toggle('d-none', imagenes.length > 0);
+
+        // Agregar las imágenes al carrusel.
+        imagenes.forEach((ruta, indice) => {
+
+            const item = document.createElement('div');
+
+            item.className = 'carousel-item';
+
+            if (indice === 0) {
+                item.classList.add('active');
+            }
+
+            const imagen = document.createElement('img');
+
+            imagen.src = ruta;
+            imagen.alt = `Imagen ${indice + 1} del equipo`;
+            imagen.className = 'd-block w-100';
+            imagen.style.height = '280px';
+            imagen.style.objectFit = 'contain';
+
+            item.appendChild(imagen);
+            contenedor.appendChild(item);
+        });
+
+        // Mostrar los controles únicamente si hay varias imágenes.
+        carrusel.querySelectorAll(
+            '.carousel-control-prev, .carousel-control-next'
+        ).forEach(control => {
+            control.classList.toggle('d-none', imagenes.length <= 1);
+        });
 
     });
 
