@@ -9,6 +9,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Cookie;
 use App\Services\Bitacora;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 // Permite recibir los datos de las solicitudes HTTP
 use Illuminate\Http\Request;
@@ -265,6 +266,24 @@ class EquipoController extends Controller
 
             // Verificar que el equipo no haya sido eliminado.
             abort_if($antes === null, 404);
+
+            // Verificar si el equipo está asociado a préstamos activos.
+            $tienePrestamosActivos = DB::table('prestamo_detalle')
+                ->join('prestamos', 'prestamos.id', '=', 'prestamo_detalle.prestamo_id')
+                ->where('prestamo_detalle.equipo_id', $equipo->id)
+                ->whereIn('prestamos.estado', [
+                    'solicitado',
+                    'aprobado',
+                    'entregado',
+                ])
+                ->exists();
+
+            // Impedir la eliminación de equipos con préstamos activos.
+            if ($tienePrestamosActivos) {
+                throw ValidationException::withMessages([
+                    'equipo' => 'No se puede eliminar el equipo porque tiene préstamos activos.',
+                ]);
+            }
 
             // Realizar la eliminación lógica del equipo.
             $equipo->delete();
