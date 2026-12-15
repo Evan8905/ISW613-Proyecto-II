@@ -148,6 +148,10 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
         Route::get('/reportes/dispositivos-por-usuario', [ReporteController::class, 'index'])
             ->name('reportes.reservas-usuario');
 
+        // Muestra los dispositivos de mayor uso.
+        Route::get('/reportes/dispositivos-mayor-uso', [ReporteController::class, 'mayorUso'])
+            ->name('reportes.mayor-uso');
+
     });
 
     // Consulta del calendario de disponibilidad.
