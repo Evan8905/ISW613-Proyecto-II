@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Prestamos;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Events\OperacionRealizada;
 
 class EstadoPrestamo
 {
@@ -20,10 +21,6 @@ class EstadoPrestamo
         'cancelado' => [],
     ];
 
-    // Recibe el servicio de bitacora.
-    public function __construct(private Bitacora $bitacora)
-    {
-    }
 
     // Valida si una transicion de estado esta permitida.
     private function validarTransicion(
@@ -80,7 +77,7 @@ class EstadoPrestamo
             $datosDespues = (object) $prestamo->getAttributes();
 
             // Registra el cambio en la bitacora.
-            $this->bitacora->registrar(
+            OperacionRealizada::dispatch(
                 $operadorId,
                 'cambiar_estado',
                 'prestamos',
@@ -167,7 +164,7 @@ class EstadoPrestamo
             $datosDespues->fecha_devolucion = $fechaDevolucion;
 
             // Registra la devolucion en la bitacora.
-            $this->bitacora->registrar(
+            OperacionRealizada::dispatch(
                 $operadorId,
                 'devolver',
                 'prestamos',

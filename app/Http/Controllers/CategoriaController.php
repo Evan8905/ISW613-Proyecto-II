@@ -3,13 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Categoria;
-use App\Services\Bitacora;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use App\Events\OperacionRealizada;
 
 class CategoriaController extends Controller
 {
@@ -17,14 +17,6 @@ class CategoriaController extends Controller
 
     // limite de la columna dias_max_prestamo en la base de datos
     private const MAX_DIAS_PRESTAMO = 2147483647;
-
-    // comparte la bitacora con usuarios
-    private Bitacora $bitacora;
-
-    public function __construct(Bitacora $bitacora)
-    {
-        $this->bitacora = $bitacora;
-    }
 
     public function index(Request $request)
     {
@@ -203,6 +195,6 @@ class CategoriaController extends Controller
         $usuario = $request->user();
         $despues = (object) $categoria->getAttributes();
 
-        $this->bitacora->registrar($usuario->id, $accion, 'categorias', $categoria->id, $antes, $despues);
+        OperacionRealizada::dispatch($usuario->id, $accion, 'categorias', $categoria->id, $antes, $despues);
     }
 }

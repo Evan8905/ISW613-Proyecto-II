@@ -7,18 +7,21 @@ use App\Models\Equipo;
 use App\Models\Categoria;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Cookie;
-use App\Services\Bitacora;
 use App\Services\EquipoImagenService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Events\OperacionRealizada;
 
 // Permite recibir los datos de las solicitudes HTTP
 use Illuminate\Http\Request;
 
 class EquipoController extends Controller
 {
-    // Servicio encargado de registrar las operaciones en bitácora.
-    public function __construct(private Bitacora $bitacora, private EquipoImagenService $equipoImagenService) { }
+    // Servicio encargado de gestionar las imagenes de los equipos.
+    public function __construct(
+        private EquipoImagenService $equipoImagenService
+    ) {
+    }
 
     // Campos del equipo que serán registrados en bitácora.
     private const CAMPOS = [
@@ -159,7 +162,7 @@ class EquipoController extends Controller
                         ->first(self::CAMPOS);
 
                     // Registrar la creación del equipo en bitácora.
-                    $this->bitacora->registrar(
+                    OperacionRealizada::dispatch(
                         $request->user()->id,
                         'crear',
                         'equipos',
@@ -304,7 +307,7 @@ class EquipoController extends Controller
                 ->first(self::CAMPOS);
 
             // Registrar la actualización en bitácora.
-            $this->bitacora->registrar(
+            OperacionRealizada::dispatch(
                 $request->user()->id,
                 'actualizar',
                 'equipos',
@@ -397,7 +400,7 @@ class EquipoController extends Controller
                 ->first(self::CAMPOS);
 
             // Registrar la eliminación en bitácora.
-            $this->bitacora->registrar(
+            OperacionRealizada::dispatch(
                 $request->user()->id,
                 'eliminar',
                 'equipos',

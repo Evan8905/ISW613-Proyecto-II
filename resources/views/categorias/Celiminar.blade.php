@@ -12,7 +12,7 @@
             <div class="modal-header">
 
                 <h5 class="modal-title" id="tituloEliminarCategoria">
-                    Desactivar categoría
+                    Eliminar categoría
                 </h5>
 
                 <button type="button"
@@ -32,7 +32,7 @@
                 <input type="hidden" name="id" id="eliminar_categoria_id">
 
                 <div class="modal-body">
-                    ¿Está seguro de que desea desactivar esta categoría?
+                    ¿Está seguro de que desea eliminar esta categoría?
                 </div>
 
                 <div class="modal-footer">
@@ -45,7 +45,7 @@
 
                     <button type="submit"
                             class="btn btn-danger">
-                        Sí, desactivar
+                        Sí, eliminar
                     </button>
 
                 </div>

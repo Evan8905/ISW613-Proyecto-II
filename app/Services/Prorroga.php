@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
+use App\Events\OperacionRealizada;
 
 class Prorroga
 {
@@ -100,8 +101,15 @@ class Prorroga
             $prestamo->save();
             $despues = (object) $prestamo->getAttributes();
 
-            // registra el cambio en la misma transaccion
-            app(Bitacora::class)->registrar($operadorId, 'prorrogar', 'prestamos', $prestamoId, $antes, $despues);
+            // registra la prorroga mediante el evento de auditoria
+            OperacionRealizada::dispatch(
+                $operadorId,
+                'prorrogar',
+                'prestamos',
+                $prestamoId,
+                $antes,
+                $despues
+            );
         }, 3);
     }
 }

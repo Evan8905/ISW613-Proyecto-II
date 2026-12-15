@@ -7,23 +7,15 @@ use App\Models\User;
 use App\Models\Equipo;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
-use App\Services\Bitacora;
 use App\Services\Prorroga;
 use App\Services\Anticipacion;
 use App\Services\EstadoPrestamo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Events\OperacionRealizada;
 
 class PrestamosController extends Controller
 {
-    // Guarda el servicio de bitácora para utilizarlo en el controlador.
-    private Bitacora $bitacora;
-
-    // Recibe el servicio de bitácora cuando Laravel crea el controlador.
-    public function __construct(Bitacora $bitacora)
-    {
-        $this->bitacora = $bitacora;
-    }
 
     // Consulta los préstamos, usuarios y equipos para la vista.
     public function index(Request $request)
@@ -391,7 +383,7 @@ class PrestamosController extends Controller
             $datosDespues->equipos = $equipos;
 
             // Registra la creación del préstamo en la bitácora.
-            $this->bitacora->registrar(
+            OperacionRealizada::dispatch(
                 $operador->id,
                 'crear',
                 'prestamos',
