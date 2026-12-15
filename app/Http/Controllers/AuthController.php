@@ -29,7 +29,7 @@ class AuthController extends Controller
         // Limitar los intentos de autenticación
         $key = Str::lower($request->correo).'|'.$request->ip();
         // Se establece un ratelimiter de 5 intentos, despues de eso el sistema se bloquea 60 segundos
-        if (RateLimiter::tooManyAttempts($key, 5)) {
+        if (RateLimiter::tooManyAttempts($key, 3)) { //Se bajo a 3 para pruebas
             return back()->withErrors([
                 'correo' => 'Demasiados intentos. Intente nuevamente en '
                     .RateLimiter::availableIn($key).' segundos.',
