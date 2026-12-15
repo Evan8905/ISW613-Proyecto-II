@@ -33,8 +33,9 @@
             </table>
         </div>
     </div>
-
+    
+<div class="d-print-none">
     {{-- conserva los filtros en la paginacion --}}
     {{ $resultados->links() }}
-
+</div>
 
