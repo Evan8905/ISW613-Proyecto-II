@@ -20,11 +20,14 @@ class PrestamosController extends Controller
     // Consulta los préstamos, usuarios y equipos para la vista.
     public function index(Request $request)
     {
-        // Valida el equipo y la fecha recibidos desde el calendario.
+        // Valida el equipo, la fecha y el criterio de búsqueda.
         $seleccion = $request->validate([
             'equipo_id' => 'nullable|integer|exists:equipos,id',
             'fecha' => 'nullable|date_format:Y-m-d',
+            'buscar' => 'nullable|string|max:150',
         ]);
+
+        $buscar = trim($seleccion['buscar'] ?? '');
 
         // Consulta los préstamos y los nombres del usuario y operador.
         $prestamos = DB::table('prestamos')
@@ -35,6 +38,27 @@ class PrestamosController extends Controller
                 'usuario.nombre as nombre_usuario',
                 'operador.nombre as nombre_operador'
             )
+
+            // Aplica el filtro cuando existe un criterio de búsqueda.
+            ->when($buscar !== '', function ($consulta) use ($buscar) {
+                $consulta->where(function ($filtro) use ($buscar) {
+                    $filtro->where('usuario.nombre', 'like', '%' . $buscar . '%')
+                        ->orWhere('operador.nombre', 'like', '%' . $buscar . '%')
+                        ->orWhere('prestamos.estado', 'like', '%' . $buscar . '%')
+
+                        // Busca por nombre o código de los equipos asociados.
+                        ->orWhereExists(function ($detalle) use ($buscar) {
+                            $detalle->selectRaw('1')
+                                ->from('prestamo_detalle')
+                                ->join('equipos', 'prestamo_detalle.equipo_id', '=', 'equipos.id')
+                                ->whereColumn('prestamo_detalle.prestamo_id', 'prestamos.id')
+                                ->where(function ($equipo) use ($buscar) {
+                                    $equipo->where('equipos.nombre', 'like', '%' . $buscar . '%')
+                                        ->orWhere('equipos.codigo', 'like', '%' . $buscar . '%');
+                                });
+                        });
+                });
+            })
             ->orderBy('prestamos.id')
             ->get();
 
@@ -70,6 +94,7 @@ class PrestamosController extends Controller
             'equipos' => $equipos,
             'equipoSeleccionado' => $seleccion['equipo_id'] ?? null,
             'fechaSeleccionada' => $seleccion['fecha'] ?? null,
+            'buscar' => $buscar,
         ]);
     }
 

@@ -49,7 +49,8 @@
     </div>
 
     {{-- filtros de busqueda --}}
-    <div class="row g-2 mb-4">
+    <form method="GET" action="{{ route('prestamos.index') }}"
+        class="row g-2 mb-4">
 
         <div class="col-12 col-md-10">
 
@@ -61,8 +62,10 @@
 
                 <input type="search" class="form-control"
                     id="buscar" name="buscar"
+                    value="{{ $buscar ?? '' }}"
+                    maxlength="150"
                     aria-label="Buscar préstamo"
-                    placeholder="Buscar préstamo..." disabled>
+                    placeholder="Buscar por usuario, operador, estado o equipo...">
 
             </div>
 
@@ -70,8 +73,8 @@
 
         <div class="col-12 col-md-2">
 
-            <button type="button"
-                class="btn btn-primary w-100" disabled>
+            <button type="submit"
+                class="btn btn-primary w-100">
 
                 Buscar
 
@@ -79,7 +82,7 @@
 
         </div>
 
-    </div>
+    </form>
 
     {{-- tabla de prestamos --}}
     <div class="card shadow-sm mb-4">
@@ -145,7 +148,11 @@
                         <tr>
                             <td colspan="7" class="text-center text-muted py-4">
 
-                                No hay préstamos para mostrar.
+                                @if (!empty($buscar))
+                                    No se encontraron préstamos que coincidan con la búsqueda.
+                                @else
+                                    No hay préstamos para mostrar.
+                                @endif
 
                             </td>
                         </tr>
