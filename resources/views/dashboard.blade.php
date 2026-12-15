@@ -3,6 +3,7 @@
 @section('title', 'Dashboard | SIGEL')
 
 @section('styles')
+
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
@@ -74,6 +75,7 @@
             color: #084298;
         }
     </style>
+
 @endsection
 
 @section('content')
@@ -100,11 +102,13 @@
             </p>
 
         </section>
-        {{-- muestra la paginacion cuando la vista recibe la pagina actual y el total --}}
+
+        {{-- Muestra la paginación cuando se recibe la página actual y el total --}}
         @if (isset($pagina, $totalPaginas))
+
             <nav class="d-flex align-items-center gap-3 mb-4" aria-label="Páginas de categorías">
 
-                {{-- conserva el filtro al retroceder --}}
+                {{-- Conserva el filtro al retroceder --}}
                 @if ($pagina > 1)
                     <a href="{{ url()->query(url()->current(), [
                         'pagina' => $pagina - 1,
@@ -114,9 +118,11 @@
                     </a>
                 @endif
 
-                <span>Página {{ $pagina }} de {{ $totalPaginas }}</span>
+                <span>
+                    Página {{ $pagina }} de {{ $totalPaginas }}
+                </span>
 
-                {{-- conserva el filtro al avanzar --}}
+                {{-- Conserva el filtro al avanzar --}}
                 @if ($pagina < $totalPaginas)
                     <a href="{{ url()->query(url()->current(), [
                         'pagina' => $pagina + 1,
@@ -125,9 +131,10 @@
                         Siguiente
                     </a>
                 @endif
-            </nav>
-        @endif
 
+            </nav>
+
+        @endif
 
         {{-- Accesos rápidos --}}
         <section>
@@ -136,8 +143,9 @@
 
             <div class="row g-4">
 
-                {{-- Usuarios --}}
+                {{-- Gestión de usuarios --}}
                 @can('gestionar-usuarios')
+
                     <div class="col-12 col-md-6 col-lg-4">
 
                         <div class="quick-access-card">
@@ -160,173 +168,213 @@
                         </div>
 
                     </div>
+
                 @endcan
 
-                {{-- Proveedores --}}
-                <div class="col-12 col-md-6 col-lg-4">
+                {{-- Gestión de proveedores --}}
+                @can('gestionar-proveedores')
 
-                    <div class="quick-access-card">
+                    <div class="col-12 col-md-6 col-lg-4">
 
-                        <div class="module-icon">
-                            <i class="bi bi-truck"></i>
+                        <div class="quick-access-card">
+
+                            <div class="module-icon">
+                                <i class="bi bi-truck"></i>
+                            </div>
+
+                            <h2 class="module-title">Proveedores</h2>
+
+                            <p class="module-description">
+                                Consulta y administra los proveedores.
+                            </p>
+
+                            <a href="{{ route('proveedores.index') }}" class="module-link">
+                                Acceder
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+
                         </div>
-
-                        <h2 class="module-title">Proveedores</h2>
-
-                        <p class="module-description">
-                            Consulta y administra los proveedores.
-                        </p>
-
-                        <a href="{{ route('proveedores.index') }}" class="module-link">
-                            Acceder
-                            <i class="bi bi-arrow-right ms-1"></i>
-                        </a>
 
                     </div>
 
-                </div>
+                @endcan
 
-                {{-- Categorías --}}
-                <div class="col-12 col-md-6 col-lg-4">
+                {{-- Gestión de categorías --}}
+                @can('gestionar-categorias')
 
-                    <div class="quick-access-card">
+                    <div class="col-12 col-md-6 col-lg-4">
 
-                        <div class="module-icon">
-                            <i class="bi bi-folder"></i>
+                        <div class="quick-access-card">
+
+                            <div class="module-icon">
+                                <i class="bi bi-folder"></i>
+                            </div>
+
+                            <h2 class="module-title">Categorías</h2>
+
+                            <p class="module-description">
+                                Organiza las categorías de equipos.
+                            </p>
+
+                            <a href="{{ route('categorias.index') }}" class="module-link">
+                                Acceder
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+
                         </div>
-
-                        <h2 class="module-title">Categorías</h2>
-
-                        <p class="module-description">
-                            Organiza las categorías de equipos.
-                        </p>
-
-                        <a href="{{ route('categorias.index') }}" class="module-link">
-                            Acceder
-                            <i class="bi bi-arrow-right ms-1"></i>
-                        </a>
 
                     </div>
 
-                </div>
+                @endcan
 
-                {{-- Equipos --}}
-                <div class="col-12 col-md-6 col-lg-4">
+                {{-- Consulta y gestión de equipos --}}
+                @can('consultar-equipos')
 
-                    <div class="quick-access-card">
+                    <div class="col-12 col-md-6 col-lg-4">
 
-                        <div class="module-icon">
-                            <i class="bi bi-pc-display"></i>
+                        <div class="quick-access-card">
+
+                            <div class="module-icon">
+                                <i class="bi bi-pc-display"></i>
+                            </div>
+
+                            <h2 class="module-title">Equipos</h2>
+
+                            <p class="module-description">
+
+                                @can('gestionar-equipos')
+                                    Consulta y administra los equipos.
+                                @else
+                                    Consulta los equipos registrados.
+                                @endcan
+
+                            </p>
+
+                            <a href="{{ route('equipos.index') }}" class="module-link">
+                                Acceder
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+
                         </div>
-
-                        <h2 class="module-title">Equipos</h2>
-
-                        <p class="module-description">
-                            Consulta y administra los equipos.
-                        </p>
-
-                        <span class="text-muted small">
-                            Próximamente
-                        </span>
 
                     </div>
 
-                </div>
+                @endcan
 
                 {{-- Nuevo préstamo --}}
-                <div class="col-12 col-md-6 col-lg-4">
+                @can('gestionar-prestamos')
 
-                    <div class="quick-access-card">
+                    <div class="col-12 col-md-6 col-lg-4">
 
-                        <div class="module-icon">
-                            <i class="bi bi-clipboard-plus"></i>
+                        <div class="quick-access-card">
+
+                            <div class="module-icon">
+                                <i class="bi bi-clipboard-plus"></i>
+                            </div>
+
+                            <h2 class="module-title">Nuevo préstamo</h2>
+
+                            <p class="module-description">
+                                Registra un nuevo préstamo de equipos.
+                            </p>
+
+                            <span class="text-muted small">
+                                Próximamente
+                            </span>
+
                         </div>
-
-                        <h2 class="module-title">Nuevo préstamo</h2>
-
-                        <p class="module-description">
-                            Registra un nuevo préstamo de equipos.
-                        </p>
-
-                        <span class="text-muted small">
-                            Próximamente
-                        </span>
 
                     </div>
 
-                </div>
+                @endcan
 
-                {{-- Préstamos --}}
-                <div class="col-12 col-md-6 col-lg-4">
+                {{-- Consulta y gestión de préstamos --}}
+                @can('consultar-prestamos')
 
-                    <div class="quick-access-card">
+                    <div class="col-12 col-md-6 col-lg-4">
 
-                        <div class="module-icon">
-                            <i class="bi bi-clipboard-check"></i>
+                        <div class="quick-access-card">
+
+                            <div class="module-icon">
+                                <i class="bi bi-clipboard-check"></i>
+                            </div>
+
+                            <h2 class="module-title">Préstamos</h2>
+
+                            <p class="module-description">
+
+                                @can('gestionar-prestamos')
+                                    Consulta y gestiona los préstamos registrados.
+                                @else
+                                    Consulta los préstamos registrados.
+                                @endcan
+
+                            </p>
+
+                            <a href="{{ route('prestamos.index') }}" class="module-link">
+                                Acceder
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+
                         </div>
-
-                        <h2 class="module-title">Préstamos</h2>
-
-                        <p class="module-description">
-                            Consulta y gestiona los préstamos registrados.
-                        </p>
-
-                        <a href="{{ route('prestamos.index') }}" class="module-link">
-                            Acceder
-                            <i class="bi bi-arrow-right ms-1"></i>
-                        </a>
 
                     </div>
 
-                </div>
+                @endcan
 
-                <div class="col-12 col-md-6 col-lg-4">
+                {{-- Consulta del calendario --}}
+                @can('consultar-calendario')
 
-                    <div class="quick-access-card">
+                    <div class="col-12 col-md-6 col-lg-4">
 
-                        <div class="module-icon">
-                            <i class="bi bi-calendar-week"></i>
+                        <div class="quick-access-card">
+
+                            <div class="module-icon">
+                                <i class="bi bi-calendar-week"></i>
+                            </div>
+
+                            <h2 class="module-title">Calendario</h2>
+
+                            <p class="module-description">
+                                Consulta la disponibilidad de los equipos.
+                            </p>
+
+                            <a href="{{ route('calendario.index') }}" class="module-link">
+                                Acceder
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+
                         </div>
-
-                        <h2 class="module-title">Calendario</h2>
-
-                        <p class="module-description">
-                            Consulta la disponibilidad de los equipos.
-                        </p>
-
-                        <a href="{{ route('calendario.index') }}" class="module-link">
-                            Acceder
-                            <i class="bi bi-arrow-right ms-1"></i>
-                        </a>
 
                     </div>
 
-                </div>
+                @endcan
 
-                {{-- Reportes --}}
+                {{-- Consulta de reportes --}}
                 @can('consultar-reportes')
-                <div class="col-12 col-md-6 col-lg-4">
 
-                    <div class="quick-access-card">
+                    <div class="col-12 col-md-6 col-lg-4">
 
-                        <div class="module-icon">
-                            <i class="bi bi-bar-chart"></i>
+                        <div class="quick-access-card">
+
+                            <div class="module-icon">
+                                <i class="bi bi-bar-chart"></i>
+                            </div>
+
+                            <h2 class="module-title">Reportes</h2>
+
+                            <p class="module-description">
+                                Consulta los reportes del sistema.
+                            </p>
+
+                            <a href="{{ route('reportes.reservas-usuario') }}" class="module-link">
+                                Acceder
+                                <i class="bi bi-arrow-right ms-1"></i>
+                            </a>
+
                         </div>
 
-                        <h2 class="module-title">Reportes</h2>
-
-                        <p class="module-description">
-                            Consulta los reportes del sistema.
-                        </p>
-
-                        <a href="{{ route('reportes.reservas-usuario') }}" class="module-link">
-                            Acceder
-                            <i class="bi bi-arrow-right ms-1"></i>
-                        </a>
-
                     </div>
-
-                </div>
 
                 @endcan
 

@@ -25,12 +25,26 @@
     {{-- encabezado del modulo --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
 
-        <h2 class="mb-0">Gestión de préstamos</h2>
+        <h2 class="mb-0">
+            @can('gestionar-prestamos')
+                Gestión de préstamos
+            @else
+                Consulta de préstamos
+            @endcan
+        </h2>
 
-        {{-- se conectara al modal de registro --}}
-        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCrearPrestamo">
-            Nuevo préstamo
-        </button>
+        {{-- permite registrar prestamos si tiene permiso --}}
+        @can('gestionar-prestamos')
+
+            <button type="button" class="btn btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#modalCrearPrestamo">
+
+                Nuevo préstamo
+
+            </button>
+
+        @endcan
 
     </div>
 
@@ -45,7 +59,9 @@
                     <i class="bi bi-search"></i>
                 </span>
 
-                <input type="search" class="form-control" id="buscar" name="buscar" aria-label="Buscar préstamo"
+                <input type="search" class="form-control"
+                    id="buscar" name="buscar"
+                    aria-label="Buscar préstamo"
                     placeholder="Buscar préstamo..." disabled>
 
             </div>
@@ -54,8 +70,11 @@
 
         <div class="col-12 col-md-2">
 
-            <button type="button" class="btn btn-primary w-100" disabled>
+            <button type="button"
+                class="btn btn-primary w-100" disabled>
+
                 Buscar
+
             </button>
 
         </div>
@@ -107,7 +126,8 @@
 
                                     {{-- abre el detalle del prestamo seleccionado --}}
                                     <a href="{{ route('prestamos.detalle', ['id' => $prestamo->id]) }}"
-                                        class="btn btn-sm text-primary" title="Consultar préstamo"
+                                        class="btn btn-sm text-primary"
+                                        title="Consultar préstamo"
                                         aria-label="Consultar préstamo">
 
                                         <i class="bi bi-eye fs-5"></i>
@@ -124,7 +144,9 @@
 
                         <tr>
                             <td colspan="7" class="text-center text-muted py-4">
+
                                 No hay préstamos para mostrar.
+
                             </td>
                         </tr>
 
@@ -139,23 +161,31 @@
     </div>
 
     {{-- modal para registrar prestamos --}}
-    @include('prestamos.Prcrear')
+    @can('gestionar-prestamos')
+
+        @include('prestamos.Prcrear')
+
+    @endcan
 
 @endsection
 
 @section('scripts')
 
-    @if ($equipoSeleccionado && $fechaSeleccionada)
+    @can('gestionar-prestamos')
 
-        <script>
-            // abre el modal cuando se llega desde el calendario
-            const modalCrearPrestamo = new bootstrap.Modal(
-                document.getElementById('modalCrearPrestamo')
-            );
+        @if ($equipoSeleccionado && $fechaSeleccionada)
 
-            modalCrearPrestamo.show();
-        </script>
+            <script>
+                // abre el modal cuando se llega desde el calendario
+                const modalCrearPrestamo = new bootstrap.Modal(
+                    document.getElementById('modalCrearPrestamo')
+                );
 
-    @endif
+                modalCrearPrestamo.show();
+            </script>
+
+        @endif
+
+    @endcan
 
 @endsection

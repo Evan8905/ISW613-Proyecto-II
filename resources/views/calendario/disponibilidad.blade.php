@@ -7,15 +7,26 @@
 
 @else
 
-    {{-- abre prestamos con el equipo y la fecha seleccionados --}}
-    <a href="{{ route('prestamos.index', [
-            'equipo_id' => $equipoId,
-            'fecha' => $fecha
-        ]) }}"
-       class="text-success">
+    @can('gestionar-prestamos')
 
-        Disponible
+        {{-- abre prestamos con el equipo y la fecha seleccionados --}}
+        <a href="{{ route('prestamos.index', [
+                'equipo_id' => $equipoId,
+                'fecha' => $fecha
+            ]) }}"
+            class="text-success">
 
-    </a>
+            Disponible
+
+        </a>
+
+    @else
+
+        {{-- muestra la disponibilidad sin permitir registrar prestamos --}}
+        <span class="text-success">
+            Disponible
+        </span>
+
+    @endcan
 
 @endif

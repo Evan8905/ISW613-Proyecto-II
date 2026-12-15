@@ -74,79 +74,108 @@
 
     </div>
 
-    {{-- opciones para cambiar el estado del prestamo --}}
-    @if ($prestamo->estado === 'solicitado' || $prestamo->estado === 'aprobado')
+    {{-- opciones disponibles para usuarios con permiso de gestion --}}
+    @can('gestionar-prestamos')
 
-        <div class="card shadow-sm mb-4">
+        {{-- opciones para cambiar el estado del prestamo --}}
+        @if ($prestamo->estado === 'solicitado' || $prestamo->estado === 'aprobado')
 
-            <div class="card-body">
+            <div class="card shadow-sm mb-4">
 
-                <h3 class="h5 mb-3">Cambiar estado</h3>
+                <div class="card-body">
 
-                {{-- envia el nuevo estado al controlador --}}
-                <form method="post" action="{{ route('prestamos.cambiarEstado', ['id' => $prestamo->id]) }}">
+                    <h3 class="h5 mb-3">Cambiar estado</h3>
 
-                    @csrf
+                    {{-- envia el nuevo estado al controlador --}}
+                    <form method="post"
+                        action="{{ route('prestamos.cambiarEstado', ['id' => $prestamo->id]) }}">
 
-                    <label for="estado" class="form-label">
-                        Nuevo estado
-                    </label>
+                        @csrf
 
-                    <select id="estado" name="estado" class="form-select mb-3" required>
+                        <label for="estado" class="form-label">
+                            Nuevo estado
+                        </label>
 
-                        <option value="">Seleccione un estado</option>
+                        <select id="estado" name="estado" class="form-select mb-3" required>
 
-                        @if ($prestamo->estado === 'solicitado')
-                            <option value="aprobado">Aprobado</option>
-                            <option value="cancelado">Cancelado</option>
-                        @endif
+                            <option value="">Seleccione un estado</option>
 
-                        @if ($prestamo->estado === 'aprobado')
-                            <option value="entregado">Entregado</option>
-                            <option value="cancelado">Cancelado</option>
-                        @endif
+                            @if ($prestamo->estado === 'solicitado')
+                                <option value="aprobado">Aprobado</option>
+                                <option value="cancelado">Cancelado</option>
+                            @endif
 
-                    </select>
+                            @if ($prestamo->estado === 'aprobado')
+                                <option value="entregado">Entregado</option>
+                                <option value="cancelado">Cancelado</option>
+                            @endif
 
-                    <button type="submit" class="btn btn-primary">
-                        Guardar estado
-                    </button>
+                        </select>
 
-                </form>
+                        <button type="submit" class="btn btn-primary">
+                            Guardar estado
+                        </button>
+
+                    </form>
+
+                </div>
 
             </div>
 
-        </div>
+        @endif
 
+        {{-- formulario para prorrogar un prestamo entregado --}}
+        @if ($prestamo->estado === 'entregado' && isset($prestamo->prorrogas) && (int) $prestamo->prorrogas === 0)
 
-    @endif
+            <div class="card shadow-sm mb-4">
 
-    {{-- formulario para prorrogar un prestamo entregado --}}
-    @if ($prestamo->estado === 'entregado' && isset($prestamo->prorrogas) && (int) $prestamo->prorrogas === 0)
-        <div class="card shadow-sm mb-4">
-            <div class="card-body">
-                <h3 class="h5 mb-3">Prorrogar préstamo</h3>
+                <div class="card-body">
 
-                <form method="post" action="{{ route('prestamos.prorrogar', ['id' => $prestamo->id]) }}">
-                    @csrf
+                    <h3 class="h5 mb-3">Prorrogar préstamo</h3>
 
-                    <div class="mb-3">
-                        <label for="nueva_fecha_fin" class="form-label">Nueva fecha de finalización</label>
-                        <input type="datetime-local"
-                               id="nueva_fecha_fin"
-                               name="nueva_fecha_fin"
-                               class="form-control"
-                               value="{{ old('nueva_fecha_fin') }}"
-                               required>
-                    </div>
+                    <form method="post"
+                        action="{{ route('prestamos.prorrogar', ['id' => $prestamo->id]) }}">
 
-                    <button type="submit" class="btn btn-primary">Registrar prórroga</button>
-                </form>
+                        @csrf
+
+                        <div class="mb-3">
+
+                            <label for="nueva_fecha_fin" class="form-label">
+                                Nueva fecha de finalización
+                            </label>
+
+                            <input type="datetime-local"
+                                id="nueva_fecha_fin"
+                                name="nueva_fecha_fin"
+                                class="form-control"
+                                value="{{ old('nueva_fecha_fin') }}"
+                                required>
+
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Registrar prórroga
+                        </button>
+
+                    </form>
+
+                </div>
+
             </div>
-        </div>
-    @elseif ($prestamo->estado === 'entregado' && isset($prestamo->prorrogas) && (int) $prestamo->prorrogas > 0)
-        <p>Este préstamo ya utilizó su prórroga.</p>
-    @endif
+
+        @elseif ($prestamo->estado === 'entregado' && isset($prestamo->prorrogas) && (int) $prestamo->prorrogas > 0)
+
+            <p>Este préstamo ya utilizó su prórroga.</p>
+
+        @endif
+
+    @endcan
+
+    {{-- determina si el usuario puede registrar devoluciones --}}
+    @php
+        $puedeDevolver = Auth::user()->can('gestionar-prestamos')
+            && $prestamo->estado === 'entregado';
+    @endphp
 
     {{-- equipos incluidos en el prestamo --}}
     <div class="card shadow-sm">
@@ -162,12 +191,15 @@
                     <thead class="table-light">
 
                         <tr>
+
                             <th scope="col">Código</th>
                             <th scope="col">Equipo</th>
                             <th scope="col">Fecha de devolución</th>
-                            @if ($prestamo->estado === 'entregado')
+
+                            @if ($puedeDevolver)
                                 <th scope="col">Seleccionar</th>
                             @endif
+
                         </tr>
 
                     </thead>
@@ -186,20 +218,27 @@
                                     {{ $detalle->fecha_devolucion ?? 'Pendiente' }}
                                 </td>
 
-                                @if ($prestamo->estado === 'entregado')
+                                @if ($puedeDevolver)
+
                                     <td>
 
                                         {{-- permite seleccionar un equipo pendiente --}}
                                         @if ($detalle->fecha_devolucion === null)
 
-                                            <input type="checkbox" name="equipos[]" value="{{ $detalle->id }}" form="formDevolucion"
+                                            <input type="checkbox"
+                                                name="equipos[]"
+                                                value="{{ $detalle->id }}"
+                                                form="formDevolucion"
                                                 aria-label="Devolver {{ $detalle->nombre }}">
 
                                         @else
+
                                             Devuelto
+
                                         @endif
 
                                     </td>
+
                                 @endif
 
                             </tr>
@@ -207,9 +246,14 @@
                         @empty
 
                             <tr>
-                                <td colspan="{{ $prestamo->estado === 'entregado' ? 4 : 3 }}" class="text-center text-muted">
+
+                                <td colspan="{{ $puedeDevolver ? 4 : 3 }}"
+                                    class="text-center text-muted">
+
                                     No hay equipos asociados a este préstamo.
+
                                 </td>
+
                             </tr>
 
                         @endforelse
@@ -217,10 +261,13 @@
                     </tbody>
 
                 </table>
-                {{-- formulario para registrar la devolucion --}}
-                @if ($prestamo->estado === 'entregado')
 
-                    <form id="formDevolucion" method="post" action="{{ route('prestamos.devolver', ['id' => $prestamo->id]) }}"
+                {{-- formulario para registrar la devolucion --}}
+                @if ($puedeDevolver)
+
+                    <form id="formDevolucion"
+                        method="post"
+                        action="{{ route('prestamos.devolver', ['id' => $prestamo->id]) }}"
                         class="mt-3">
 
                         @csrf

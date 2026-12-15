@@ -6,34 +6,31 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-// campos que laravel permite asignar en bloque al crear o actualizar una cuenta
+// campos que laravel permite asignar en bloque
 #[Fillable(['nombre', 'correo', 'password_hash', 'rol_id', 'estado'])]
-// excluye el hash de las representaciones serializadas del usuario
+
+// excluye información sensible de las representaciones serializadas
 #[Hidden(['password_hash', 'remember_token'])]
+
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    // identificador del rol administrador en la tabla roles del proyecto
     public const ADMIN_ROLE_ID = 1;
 
-    // usa la tabla del esquema existente en la conexion configurada en laravel
     protected $table = 'usuarios';
 
-    // la tabla usuarios carece de created_at y updated_at
     public $timestamps = false;
 
-    // indica al proveedor de autenticacion donde esta el hash
     protected $authPasswordName = 'password_hash';
 
-    // Define la columna utilizada por Laravel para la funcionalidad de recordar sesión
     protected $rememberTokenName = 'remember_token';
 
-    /** convierte el rol y el estado al leerlos y protege las asignaciones del hash desde el modelo */
     protected function casts(): array
     {
         return [
@@ -41,5 +38,23 @@ class User extends Authenticatable
             'estado' => 'boolean',
             'rol_id' => 'integer',
         ];
+    }
+
+    // Obtiene el rol asignado al usuario.
+    public function rol(): BelongsTo
+    {
+        return $this->belongsTo(Rol::class, 'rol_id');
+    }
+
+    // Verifica si el usuario activo tiene el permiso solicitado.
+    public function tienePermiso(string $clave): bool
+    {
+        if (!$this->estado || !$this->rol) {
+            return false;
+        }
+
+        return $this->rol->permisos()
+            ->where('permisos.clave', $clave)
+            ->exists();
     }
 }

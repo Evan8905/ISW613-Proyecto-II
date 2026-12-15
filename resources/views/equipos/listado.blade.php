@@ -281,11 +281,15 @@
 
     </div>
 
-{{-- Modal de registro de equipos --}}
-@include('equipos.crear')
-@include('equipos.editar')
+{{-- Modales para gestionar equipos --}}
+@can('gestionar-equipos')
+    @include('equipos.crear')
+    @include('equipos.editar')
+    @include('equipos.eliminar')
+@endcan
+
+{{-- Modal de consulta de equipos --}}
 @include('equipos.detalle')
-@include('equipos.eliminar')
 
 @endsection
 
@@ -297,7 +301,7 @@
     // Modal de edición
     const modalEditar = document.getElementById('modalEditarEquipo');
 
-    modalEditar.addEventListener('show.bs.modal', function (event) {
+    modalEditar?.addEventListener('show.bs.modal', function (event) {
 
         const boton = event.relatedTarget;
 
@@ -462,7 +466,7 @@
     // Modal de eliminación.
     const modalEliminar = document.getElementById('modalEliminarEquipo');
 
-    modalEliminar.addEventListener('show.bs.modal', function (event) {
+    modalEliminar?.addEventListener('show.bs.modal', function (event) {
 
         const boton = event.relatedTarget;
 

@@ -9,59 +9,60 @@ use Illuminate\Pagination\Paginator;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
-
-
-    //define los permisos cuando laravel inicia la aplicacion
+    // Define los permisos cuando Laravel inicia la aplicación.
     public function boot(): void
     {
-        //permite gestionar usuarios solo a un administrador activo
-        //equivale a la comprobacion de administrador activo del proyecto i
-        Gate::define('gestionar-usuarios', fn(User $user): 
-        bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID);
-
-        // define el permiso que comprueban las rutas de categorias
-        // laravel pasa el usuario de la sesion y la regla comprueba su estado y rol
-        Gate::define('gestionar-categorias',fn(User $user): 
-        bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID
+        // Permite gestionar usuarios.
+        Gate::define('gestionar-usuarios', fn(User $user): bool =>
+            $user->tienePermiso('usuarios.gestionar')
         );
 
-        // permite gestionar proveedores solo a un administrador activo
-        Gate::define('gestionar-proveedores',fn(User $user):
-         bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID
+        // Permite gestionar categorías.
+        Gate::define('gestionar-categorias', fn(User $user): bool =>
+            $user->tienePermiso('categorias.gestionar')
         );
 
-        // Permite gestionar equipos únicamente a un administrador activo.
-        Gate::define('gestionar-equipos', fn(User $user):
-            bool => $user->estado && $user->rol_id === User::ADMIN_ROLE_ID
+        // Permite gestionar proveedores.
+        Gate::define('gestionar-proveedores', fn(User $user): bool =>
+            $user->tienePermiso('proveedores.gestionar')
         );
 
-        // Permite consultar equipos a administradores y operadores activos.
-        Gate::define('consultar-equipos', fn(User $user):
-            bool => $user->estado && in_array(
-                (int) $user->rol_id,
-                [User::ADMIN_ROLE_ID, 2],
-                true
-            )
+        // Permite gestionar equipos.
+        Gate::define('gestionar-equipos', fn(User $user): bool =>
+            $user->tienePermiso('equipos.gestionar')
         );
 
-        // permite consultar reportes al administrador activo
+        // Permite consultar equipos.
+        Gate::define('consultar-equipos', fn(User $user): bool =>
+            $user->tienePermiso('equipos.consultar')
+        );
+
+        // Permite gestionar préstamos.
+        Gate::define('gestionar-prestamos', fn(User $user): bool =>
+            $user->tienePermiso('prestamos.gestionar')
+        );
+
+        // Permite consultar préstamos.
+        Gate::define('consultar-prestamos', fn(User $user): bool =>
+            $user->tienePermiso('prestamos.consultar')
+        );
+
+        // Permite consultar reportes.
         Gate::define('consultar-reportes', fn(User $user): bool =>
-            $user->estado && $user->rol_id === User::ADMIN_ROLE_ID
+            $user->tienePermiso('reportes.consultar')
+        );
+
+        // Permite consultar el calendario de disponibilidad.
+        Gate::define('consultar-calendario', fn(User $user): bool =>
+            $user->tienePermiso('calendario.consultar')
         );
 
         // Utilizar Bootstrap 5 para los controles de paginación.
         Paginator::useBootstrapFive();
-
     }
 }

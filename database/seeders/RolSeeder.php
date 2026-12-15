@@ -2,20 +2,20 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class RolSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Registra los roles del sistema.
      */
     public function run(): void
     {
-        DB::table('roles')->insert([
+        DB::table('roles')->insertOrIgnore([
             ['nombre' => 'Administrador'],
             ['nombre' => 'Operador'],
+            ['nombre' => 'Profesor'],
         ]);
     }
 }

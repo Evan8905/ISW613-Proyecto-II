@@ -1,29 +1,24 @@
 <?php
 
-//controller para gestionar las rutas de la aplicacion
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\CategoriaController;
-use App\Http\Middleware\VerificarUsuarioActivo;
 use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\EquipoController;
+use App\Http\Controllers\EquipoImagenController;
 use App\Http\Controllers\PrestamosController;
 use App\Http\Controllers\CalendarioController;
-
 use App\Http\Controllers\ReporteController;
+use App\Http\Middleware\VerificarUsuarioActivo;
 
-use App\Http\Controllers\EquipoImagenController;
-
-
-
-// Ruta principal
+// Ruta principal.
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// Rutas para usuarios no autenticados
+// Rutas para usuarios no autenticados.
 Route::middleware('guest')->group(function () {
 
     Route::get('/login', [AuthController::class, 'showLogin'])
@@ -34,38 +29,18 @@ Route::middleware('guest')->group(function () {
 
 });
 
-// Rutas para usuarios autenticados con cuentas activas
+// Rutas para usuarios autenticados con cuentas activas.
 Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
 
-    // Pantalla principal del sistema
+    // Pantalla principal del sistema.
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    // Cerrar sesión
+    // Cerrar sesión.
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-    //Gestion de categorias
-    //Se con le metodo GET
-    Route::get('/categorias', [CategoriaController::class, 'index'])->middleware('can:gestionar-categorias')
-        ->name('categorias.index');
-    //Se maneja con el Metodo POST
-    Route::post('/categorias', [CategoriaController::class, 'procesar'])
-        ->middleware('can:gestionar-categorias')
-        ->name('categorias.procesar');
-
-    //Gestion de proveedores
-    //se maneja con el metodo GET
-    Route::get('/proveedores', [ProveedorController::class, 'index'])->middleware('can:gestionar-proveedores')
-        ->name('proveedores.index');
-    //Se maneja con el Metodo POST
-    Route::post('/proveedores', [ProveedorController::class, 'procesar'])->middleware('can:gestionar-proveedores')
-        ->name('proveedores.procesar');
-
-
-    // pendiente conectar las rutas de reservas y prestamos
-
-    // Gestión de usuarios
+    // Gestión de usuarios.
     Route::middleware('can:gestionar-usuarios')->group(function () {
 
         Route::get('/usuarios', [UsuarioController::class, 'index'])
@@ -76,66 +51,108 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
 
     });
 
-    // Gestión de equipos
-// Consultar equipos únicamente con el permiso correspondiente.
-    Route::get('/equipos', [EquipoController::class, 'index'])
-        ->middleware('can:consultar-equipos')
-        ->name('equipos.index');
+    // Gestión de categorías.
+    Route::middleware('can:gestionar-categorias')->group(function () {
 
-    // Registrar un nuevo equipo.
-    Route::post('/equipos', [EquipoController::class, 'store'])
-        ->middleware('can:gestionar-equipos')
-        ->name('equipos.store');
+        Route::get('/categorias', [CategoriaController::class, 'index'])
+            ->name('categorias.index');
 
-    // Actualizar los datos de un equipo existente.
-    Route::put('/equipos/{equipo}', [EquipoController::class, 'update'])
-        ->middleware('can:gestionar-equipos')
-        ->name('equipos.update');
+        Route::post('/categorias', [CategoriaController::class, 'procesar'])
+            ->name('categorias.procesar');
 
-    // Eliminar lógicamente un equipo existente.
-    Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])
-        ->middleware('can:gestionar-equipos')
-        ->name('equipos.destroy');
+    });
 
-    Route::get('/equipos/imagenes/{imagen}', [EquipoImagenController::class, 'show'])
-        ->middleware('can:consultar-equipos')
-        ->name('equipos.imagenes.show');
+    // Gestión de proveedores.
+    Route::middleware('can:gestionar-proveedores')->group(function () {
 
-    // muestra el listado de prestamos
-    Route::get('/prestamos', [PrestamosController::class, 'index'])
-        ->name('prestamos.index');
+        Route::get('/proveedores', [ProveedorController::class, 'index'])
+            ->name('proveedores.index');
 
-    // muestra el detalle de un prestamo
-    Route::get('/prestamos/{id}', [PrestamosController::class, 'detalle'])
-        ->whereNumber('id')
-        ->name('prestamos.detalle');
+        Route::post('/proveedores', [ProveedorController::class, 'procesar'])
+            ->name('proveedores.procesar');
 
-    // recibe los datos para crear un prestamo
-    Route::post('/prestamos', [PrestamosController::class, 'crear'])
-        ->name('prestamos.crear');
+    });
 
-    // cambia el estado de un prestamo
-    Route::post('/prestamos/{id}/estado', [PrestamosController::class, 'cambiarEstado'])
-        ->whereNumber('id')
-        ->name('prestamos.cambiarEstado');
+    // Consulta de equipos e imágenes.
+    Route::middleware('can:consultar-equipos')->group(function () {
 
-    // registra la prorroga de un prestamo
-    Route::post('/prestamos/{id}/prorroga', [PrestamosController::class, 'prorrogar'])
-        ->whereNumber('id')
-        ->name('prestamos.prorrogar');
+        // Muestra el listado de equipos.
+        Route::get('/equipos', [EquipoController::class, 'index'])
+            ->name('equipos.index');
 
-    // registra la devolucion de equipos de un prestamo
-    Route::post('/prestamos/{id}/devolucion', [PrestamosController::class, 'devolver'])
-        ->whereNumber('id')
-        ->name('prestamos.devolver');
+        // Permite visualizar las imágenes de los equipos.
+        Route::get('/equipos/imagenes/{imagen}', [EquipoImagenController::class, 'show'])
+            ->name('equipos.imagenes.show');
 
-    // muestra los dispositivos reservados por usuario
-    Route::get('/reportes/dispositivos-por-usuario', [ReporteController::class, 'index'])
-        ->middleware('can:consultar-reportes')
-        ->name('reportes.reservas-usuario');
+    });
 
-    // muestra el calendario de disponibilidad
+    // Gestión de equipos.
+    Route::middleware('can:gestionar-equipos')->group(function () {
+
+        // Registra un nuevo equipo.
+        Route::post('/equipos', [EquipoController::class, 'store'])
+            ->name('equipos.store');
+
+        // Actualiza los datos de un equipo existente.
+        Route::put('/equipos/{equipo}', [EquipoController::class, 'update'])
+            ->name('equipos.update');
+
+        // Elimina lógicamente un equipo existente.
+        Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])
+            ->name('equipos.destroy');
+
+    });
+
+    // Consulta de préstamos.
+    Route::middleware('can:consultar-prestamos')->group(function () {
+
+        // Muestra el listado de préstamos.
+        Route::get('/prestamos', [PrestamosController::class, 'index'])
+            ->name('prestamos.index');
+
+        // Muestra el detalle de un préstamo.
+        Route::get('/prestamos/{id}', [PrestamosController::class, 'detalle'])
+            ->whereNumber('id')
+            ->name('prestamos.detalle');
+
+    });
+
+    // Gestión de préstamos.
+    Route::middleware('can:gestionar-prestamos')->group(function () {
+
+        // Recibe los datos para crear un préstamo.
+        Route::post('/prestamos', [PrestamosController::class, 'crear'])
+            ->name('prestamos.crear');
+
+        // Cambia el estado de un préstamo.
+        Route::post('/prestamos/{id}/estado', [PrestamosController::class, 'cambiarEstado'])
+            ->whereNumber('id')
+            ->name('prestamos.cambiarEstado');
+
+        // Registra la prórroga de un préstamo.
+        Route::post('/prestamos/{id}/prorroga', [PrestamosController::class, 'prorrogar'])
+            ->whereNumber('id')
+            ->name('prestamos.prorrogar');
+
+        // Registra la devolución de equipos de un préstamo.
+        Route::post('/prestamos/{id}/devolucion', [PrestamosController::class, 'devolver'])
+            ->whereNumber('id')
+            ->name('prestamos.devolver');
+
+    });
+
+    // Consulta de reportes.
+    Route::middleware('can:consultar-reportes')->group(function () {
+
+        // Muestra los dispositivos reservados por usuario.
+        Route::get('/reportes/dispositivos-por-usuario', [ReporteController::class, 'index'])
+            ->name('reportes.reservas-usuario');
+
+    });
+
+    // Consulta del calendario de disponibilidad.
     Route::get('/calendario', [CalendarioController::class, 'index'])
+        ->middleware('can:consultar-calendario')
         ->name('calendario.index');
 
 });
