@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Services\Bitacora;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -12,12 +11,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use App\Events\OperacionRealizada;
 
 // gestiona las cuentas del esquema existente, las rutas verifican el permiso de administrador
 class UsuarioController extends Controller
 {
-    // esto es nuevo, comparte la escritura de bitacora entre usuarios y categorias
-    public function __construct(private Bitacora $bitacora) { }
 
     // opciones de paginacion que tambien acepta el formulario
     private const CANTIDADES = [5, 10, 20];
@@ -150,7 +148,7 @@ class UsuarioController extends Controller
                 $id = (int) DB::connection()->getPdo()->lastInsertId();
 
                 $despues = DB::table('usuarios')->where('id', $id)->first(self::CAMPOS);
-                $this->bitacora->registrar($request->user()->id, 'crear', 'usuarios', $id, null, $despues);
+                OperacionRealizada::dispatch($request->user()->id, 'crear', 'usuarios', $id, null, $despues);
             });
         } catch (UniqueConstraintViolationException) {
             // el indice unico tambien protege cuando dos solicitudes intentan guardar el mismo correo
@@ -184,7 +182,7 @@ class UsuarioController extends Controller
                     $datos + ['id' => $usuario->id]
                 );
                 $despues = DB::table('usuarios')->where('id', $usuario->id)->first(self::CAMPOS);
-                $this->bitacora->registrar($request->user()->id, 'actualizar', 'usuarios', $usuario->id, $antes, $despues);
+                OperacionRealizada::dispatch($request->user()->id, 'actualizar', 'usuarios', $usuario->id, $antes, $despues);
             });
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['correo' => 'El correo ya está registrado.']);
@@ -212,9 +210,9 @@ class UsuarioController extends Controller
             DB::update('UPDATE usuarios SET estado = 0 WHERE id = :id', ['id' => $usuario->id]);
             $despues = clone $antes;
             $despues->estado = 0;
-            $this->bitacora->registrar($request->user()->id, 'eliminar', 'usuarios', $usuario->id, $antes, $despues);
+            OperacionRealizada::dispatch($request->user()->id, 'eliminar', 'usuarios', $usuario->id, $antes, $despues);
         });
 
-        return to_route('usuarios.index')->with('status', 'Usuario desactivado.');
+        return to_route('usuarios.index')->with('status', 'Usuario eliminado correctamente.');
     }
 }

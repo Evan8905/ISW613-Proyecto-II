@@ -12,7 +12,7 @@
             <div class="modal-header">
 
                 <h5 class="modal-title" id="tituloEliminarProveedor">
-                    Desactivar proveedor
+                    Eliminar proveedor
                 </h5>
 
                 <button type="button"
@@ -45,7 +45,7 @@
 
                     <button type="submit"
                             class="btn btn-danger">
-                        Sí, desactivar
+                        Sí, eliminar
                     </button>
 
                 </div>

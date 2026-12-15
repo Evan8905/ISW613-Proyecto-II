@@ -12,7 +12,7 @@
             <div class="modal-header">
 
                 <h5 class="modal-title" id="tituloEliminarUsuario">
-                    Desactivar usuario
+                    Eliminar usuario
                 </h5>
 
                 <button type="button"
