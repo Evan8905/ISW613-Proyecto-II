@@ -2,55 +2,52 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Rol;
+use App\Models\Permiso;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class RolPermisoSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        DB::table('rol_permiso')->insert([
-            [
-                'rol_id' => 1, 
-                'permiso_id'=> 1,
-            ],
-            [
-                'rol_id' => 1, 
-                'permiso_id'=> 2,
-            ],
-            [
-                'rol_id' => 1, 
-                'permiso_id'=> 3,
-            ],
-            [
-                'rol_id' => 1, 
-                'permiso_id'=> 4,
-            ],
-            [
-                'rol_id' => 1, 
-                'permiso_id'=> 5,
-            ],
-            [
-                'rol_id' => 1, 
-                'permiso_id'=> 6,
-            ],
-            [
-                'rol_id' => 2, 
-                'permiso_id'=> 4,
-            ],
-            [
-                'rol_id' => 2, 
-                'permiso_id'=> 5,
-            ],
-            [
-                'rol_id' => 2, 
-                'permiso_id'=> 6,
-            ],
-        ]);
-        
+        $administrador = Rol::where('nombre', 'Administrador')
+            ->firstOrFail();
+
+        $operador = Rol::where('nombre', 'Operador')
+            ->firstOrFail();
+
+        $profesor = Rol::where('nombre', 'Profesor')
+            ->firstOrFail();
+
+        // Permisos del administrador.
+        $administrador->permisos()->sync(
+            Permiso::whereIn('clave', [
+                'usuarios.gestionar',
+                'categorias.gestionar',
+                'equipos.gestionar',
+                'equipos.consultar',
+                'prestamos.consultar',
+                'reportes.consultar',
+                'proveedores.gestionar',
+                'calendario.consultar',
+            ])->pluck('id')->all()
+        );
+
+        // Permisos del operador.
+        $operador->permisos()->sync(
+            Permiso::whereIn('clave', [
+                'equipos.consultar',
+                'prestamos.gestionar',
+                'prestamos.consultar',
+                'calendario.consultar',
+            ])->pluck('id')->all()
+        );
+
+        // Permisos del profesor.
+        $profesor->permisos()->sync(
+            Permiso::whereIn('clave', [
+                'calendario.consultar',
+            ])->pluck('id')->all()
+        );
     }
 }

@@ -17,6 +17,7 @@
 
             <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
 
+                {{-- Gestión de usuarios --}}
                 @can('gestionar-usuarios')
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('usuarios.*') ? 'active' : '' }}"
@@ -26,35 +27,63 @@
                     </li>
                 @endcan
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('proveedores.*') ? 'active' : '' }}"
-                        href="{{ route('proveedores.index') }}">Proveedores</a>
-                </li>
+                {{-- Gestión de proveedores --}}
+                @can('gestionar-proveedores')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('proveedores.*') ? 'active' : '' }}"
+                            href="{{ route('proveedores.index') }}">
+                            Proveedores
+                        </a>
+                    </li>
+                @endcan
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}"
-                        href="{{ route('categorias.index') }}">Categorías</a>
-                </li>
+                {{-- Gestión de categorías --}}
+                @can('gestionar-categorias')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('categorias.*') ? 'active' : '' }}"
+                            href="{{ route('categorias.index') }}">
+                            Categorías
+                        </a>
+                    </li>
+                @endcan
 
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('equipos.*') ? 'active' : '' }}"
-                        href="{{ route('equipos.index') }}">
-                        Equipos
-                    </a>
-                </li>
+                {{-- Consulta de equipos --}}
+                @can('consultar-equipos')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('equipos.*') ? 'active' : '' }}"
+                            href="{{ route('equipos.index') }}">
+                            Equipos
+                        </a>
+                    </li>
+                @endcan
 
-                {{-- acceso al calendario --}}
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('calendario.*') ? 'active' : '' }}"
-                        href="{{ route('calendario.index') }}">
-                        Calendario
-                    </a>
-                </li>
+                {{-- Consulta de préstamos --}}
+                @can('consultar-prestamos')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('prestamos.*') ? 'active' : '' }}"
+                            href="{{ route('prestamos.index') }}">
+                            Préstamos
+                        </a>
+                    </li>
+                @endcan
 
+                {{-- Consulta del calendario --}}
+                @can('consultar-calendario')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('calendario.*') ? 'active' : '' }}"
+                            href="{{ route('calendario.index') }}">
+                            Calendario
+                        </a>
+                    </li>
+                @endcan
+
+                {{-- Consulta de reportes --}}
                 @can('consultar-reportes')
                     <li class="nav-item">
                         <a class="nav-link {{ request()->routeIs('reportes.*') ? 'active' : '' }}"
-                           href="{{ route('reportes.reservas-usuario') }}">Reportes</a>
+                            href="{{ route('reportes.reservas-usuario') }}">
+                            Reportes
+                        </a>
                     </li>
                 @endcan
 
