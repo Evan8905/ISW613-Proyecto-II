@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use App\Services\Bitacora;
 use App\Services\Prorroga;
 use App\Services\Anticipacion;
+use App\Services\EstadoPrestamo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -144,8 +145,11 @@ class PrestamosController extends Controller
     }
 
     // Cambia el estado de un préstamo.
-    public function cambiarEstado(Request $request, int $id)
-    {
+    public function cambiarEstado(
+        Request $request,
+        EstadoPrestamo $estadoPrestamo,
+        int $id
+    ) {
         // Obtiene el usuario autenticado.
         $operador = $request->user();
 
@@ -154,53 +158,12 @@ class PrestamosController extends Controller
             'estado' => 'required|in:aprobado,entregado,cancelado',
         ]);
 
-        // Actualiza el préstamo y registra el cambio juntos.
-        DB::transaction(function () use ($id, $datos, $operador) {
-
-            // Busca y bloquea el préstamo.
-            $prestamo = Prestamos::where('id', $id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            // Guarda los datos antes del cambio.
-            $datosAntes = (object) $prestamo->getAttributes();
-
-            // Obtiene el estado actual y el estado solicitado.
-            $estadoActual = $prestamo->estado;
-            $estadoNuevo = $datos['estado'];
-
-            // Comprueba los cambios permitidos.
-            $cambioPermitido =
-                ($estadoActual === 'solicitado' &&
-                    in_array($estadoNuevo, ['aprobado', 'cancelado']))
-                ||
-                ($estadoActual === 'aprobado' &&
-                    in_array($estadoNuevo, ['entregado', 'cancelado']));
-
-            // Rechaza un cambio que no esté permitido.
-            if (!$cambioPermitido) {
-                throw ValidationException::withMessages([
-                    'estado' => 'El cambio de estado no está permitido.',
-                ]);
-            }
-
-            // Guarda el nuevo estado.
-            $prestamo->estado = $estadoNuevo;
-            $prestamo->save();
-
-            // Obtiene los datos después del cambio.
-            $datosDespues = (object) $prestamo->getAttributes();
-
-            // Registra el cambio en la bitácora.
-            $this->bitacora->registrar(
-                $operador->id,
-                'cambiar_estado',
-                'prestamos',
-                $prestamo->id,
-                $datosAntes,
-                $datosDespues
-            );
-        });
+        // Delega el cambio de estado al servicio.
+        $estadoPrestamo->cambiarEstado(
+            $id,
+            $datos['estado'],
+            $operador->id
+        );
 
         // Vuelve al detalle del préstamo.
         return redirect()
@@ -209,8 +172,11 @@ class PrestamosController extends Controller
     }
 
     // Registra la devolución de los equipos seleccionados.
-    public function devolver(Request $request, int $id)
-    {
+    public function devolver(
+        Request $request,
+        EstadoPrestamo $estadoPrestamo,
+        int $id
+    ) {
         // Obtiene el usuario autenticado.
         $operador = $request->user();
 
@@ -220,76 +186,12 @@ class PrestamosController extends Controller
             'equipos.*' => 'required|integer|distinct',
         ]);
 
-        // Guarda los cambios y la bitácora en una transacción.
-        DB::transaction(function () use ($id, $datos, $operador) {
-
-            // Busca y bloquea el préstamo.
-            $prestamo = Prestamos::where('id', $id)
-                ->lockForUpdate()
-                ->firstOrFail();
-
-            // Solo permite devoluciones de préstamos entregados.
-            if ($prestamo->estado !== 'entregado') {
-                throw ValidationException::withMessages([
-                    'equipos' => 'Solo se pueden devolver equipos de un préstamo entregado.',
-                ]);
-            }
-
-            // Guarda los datos anteriores del préstamo.
-            $datosAntes = (object) $prestamo->getAttributes();
-
-            // Guarda la fecha y hora de la devolución.
-            $fechaDevolucion = now()->format('Y-m-d H:i:s');
-
-            // Recorre los equipos seleccionados.
-            foreach ($datos['equipos'] as $equipoId) {
-
-                // Registra la devolución del equipo pendiente.
-                $actualizados = DB::table('prestamo_detalle')
-                    ->where('prestamo_id', $prestamo->id)
-                    ->where('equipo_id', $equipoId)
-                    ->whereNull('fecha_devolucion')
-                    ->update([
-                        'fecha_devolucion' => $fechaDevolucion,
-                    ]);
-
-                // Comprueba que el equipo pertenecía al préstamo
-                // y estaba pendiente de devolución.
-                if ($actualizados === 0) {
-                    throw ValidationException::withMessages([
-                        'equipos' => 'Uno de los equipos no pertenece al préstamo o ya fue devuelto.',
-                    ]);
-                }
-            }
-
-            // Comprueba si quedan equipos pendientes.
-            $quedanPendientes = DB::table('prestamo_detalle')
-                ->where('prestamo_id', $prestamo->id)
-                ->whereNull('fecha_devolucion')
-                ->exists();
-
-            // Cambia el estado cuando todos los equipos fueron devueltos.
-            if (!$quedanPendientes) {
-                $prestamo->estado = 'devuelto';
-                $prestamo->save();
-            }
-
-            // Prepara los datos posteriores para la bitácora.
-            $datosDespues = (object) $prestamo->getAttributes();
-
-            $datosDespues->equipos_devueltos = $datos['equipos'];
-            $datosDespues->fecha_devolucion = $fechaDevolucion;
-
-            // Registra la devolución.
-            $this->bitacora->registrar(
-                $operador->id,
-                'devolver',
-                'prestamos',
-                $prestamo->id,
-                $datosAntes,
-                $datosDespues
-            );
-        });
+        // Delega la devolución de los equipos al servicio.
+        $estadoPrestamo->devolver(
+            $id,
+            $datos['equipos'],
+            $operador->id
+        );
 
         // Vuelve al detalle del préstamo.
         return redirect()
@@ -458,8 +360,8 @@ class PrestamosController extends Controller
                 // Guarda el operador que tiene la sesión iniciada.
                 'operador_id' => $operador->id,
 
-                // Asigna el estado inicial.
-                'estado' => 'solicitado',
+                // Asigna el estado inicial definido en el servicio.
+                'estado' => EstadoPrestamo::ESTADO_INICIAL,
 
                 // Guarda la fecha inicial.
                 'fecha_inicio' => $datos['fecha_inicio'],
