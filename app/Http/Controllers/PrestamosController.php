@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Services\Bitacora;
 use App\Services\Prorroga;
+use App\Services\Anticipacion;
 
 
 // permite trabajar con consultas y transacciones
@@ -336,7 +337,7 @@ class PrestamosController extends Controller
 
     // recibe y valida los datos para crear un prestamo
     // recibe y registra un prestamo con sus equipos
-    public function crear(Request $request)
+    public function crear(Request $request, Anticipacion $anticipacion)
     {
 
         // obtiene el usuario que tiene la sesion iniciada
