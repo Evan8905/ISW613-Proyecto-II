@@ -55,4 +55,8 @@
 </div>
 
 {{-- conserva los filtros en la paginacion --}}
-{{ $resultados->links() }}
+<div class="d-print-none">
+
+    {{ $resultados->links() }}
+
+</div>

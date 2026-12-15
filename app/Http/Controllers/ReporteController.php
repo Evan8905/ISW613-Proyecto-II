@@ -5,9 +5,16 @@ namespace App\Http\Controllers;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\ReporteCsvService;
 
 class ReporteController extends Controller
 {
+    // constructor para el servicio de exportacion CSV
+    public function __construct(
+        private ReporteCsvService $reporteCsv
+    ) {
+    }
+
     // consulta los dispositivos reservados por usuario
     public function index(Request $request)
     {
@@ -16,22 +23,18 @@ class ReporteController extends Controller
             'fecha_inicio' => 'nullable|required_with:fecha_fin|date_format:Y-m-d',
             'fecha_fin' => 'nullable|required_with:fecha_inicio|date_format:Y-m-d|after_or_equal:fecha_inicio',
             'usuario_id' => 'nullable|integer|exists:usuarios,id',
+            'formato' => 'nullable|in:csv',
         ], [
             'fecha_inicio.required_with' => 'Selecciona la fecha inicial.',
             'fecha_fin.required_with' => 'Selecciona la fecha final.',
             'fecha_fin.after_or_equal' => 'La fecha final debe ser igual o posterior a la inicial.',
+            'formato.in' => 'El formato de exportacion no es valido.',
         ]);
 
         // obtiene los valores para conservarlos en el formulario
         $fechaInicio = $datos['fecha_inicio'] ?? null;
         $fechaFin = $datos['fecha_fin'] ?? null;
         $usuarioId = $datos['usuario_id'] ?? null;
-
-        // consulta los usuarios, incluyendo cuentas inactivas para conservar el historial
-        $usuarios = DB::table('usuarios')
-            ->select('id', 'nombre', 'correo')
-            ->orderBy('nombre')
-            ->get();
 
         // relaciona cada prestamo con el usuario y los equipos reservados
         $consulta = DB::table('prestamos')
@@ -64,14 +67,63 @@ class ReporteController extends Controller
 
         // si se selecciona un usuario, muestra solo sus prestamos
         if ($usuarioId !== null) {
+
             $consulta->where('prestamos.usuario_id', $usuarioId);
+
         }
 
-        // ordena los registros y conserva los filtros al cambiar de pagina
-        $resultados = $consulta->orderBy('prestamos.fecha_inicio', 'desc')
+        // ordena los registros del reporte
+        $consulta->orderBy('prestamos.fecha_inicio', 'desc')
             ->orderBy('prestamos.id', 'desc')
-            ->orderBy('equipos.id')
-            ->paginate(10)
+            ->orderBy('equipos.id');
+
+        // exporta todos los resultados filtrados en formato CSV
+        if (($datos['formato'] ?? null) === 'csv') {
+
+            return $this->reporteCsv->descargar(
+
+                'reservas-por-usuario-' . now()->format('Y-m-d') . '.csv',
+
+                [
+                    'Préstamo',
+                    'Usuario',
+                    'Correo',
+                    'Código',
+                    'Dispositivo',
+                    'Fecha inicial',
+                    'Fecha final',
+                    'Estado',
+                    'Fecha de devolución'
+                ],
+
+                $consulta->cursor(),
+
+                fn ($resultado) => [
+
+                    $resultado->prestamo_id,
+                    $resultado->usuario,
+                    $resultado->correo,
+                    $resultado->codigo,
+                    $resultado->equipo,
+                    $resultado->fecha_inicio,
+                    $resultado->fecha_fin,
+                    $resultado->estado,
+                    $resultado->fecha_devolucion
+
+                ]
+
+            );
+
+        }
+
+        // consulta los usuarios, incluyendo cuentas inactivas
+        $usuarios = DB::table('usuarios')
+            ->select('id', 'nombre', 'correo')
+            ->orderBy('nombre')
+            ->get();
+
+        // pagina los resultados y conserva los filtros
+        $resultados = $consulta->paginate(10)
             ->withQueryString();
 
         return view('reportes.RprestamosUsuario', [
@@ -90,10 +142,12 @@ class ReporteController extends Controller
         $datos = $request->validate([
             'fecha_inicio' => 'nullable|required_with:fecha_fin|date_format:Y-m-d',
             'fecha_fin' => 'nullable|required_with:fecha_inicio|date_format:Y-m-d|after_or_equal:fecha_inicio',
+            'formato' => 'nullable|in:csv',
         ], [
             'fecha_inicio.required_with' => 'Selecciona la fecha inicial.',
             'fecha_fin.required_with' => 'Selecciona la fecha final.',
             'fecha_fin.after_or_equal' => 'La fecha final debe ser igual o posterior a la inicial.',
+            'formato.in' => 'El formato de exportacion no es valido.',
         ]);
 
         // obtiene las fechas seleccionadas
@@ -131,7 +185,7 @@ class ReporteController extends Controller
         }
 
         // agrupa las solicitudes por equipo
-        $resultados = $consulta->groupBy(
+        $consulta->groupBy(
                 'equipos.id',
                 'equipos.codigo',
                 'equipos.nombre',
@@ -143,10 +197,39 @@ class ReporteController extends Controller
 
             // mantiene un orden estable cuando existen cantidades iguales
             ->orderBy('equipos.codigo')
-            ->orderBy('equipos.id')
+            ->orderBy('equipos.id');
 
-            // pagina los resultados y conserva los filtros
-            ->paginate(10)
+        // exporta todos los resultados filtrados en formato CSV
+        if (($datos['formato'] ?? null) === 'csv') {
+
+            return $this->reporteCsv->descargar(
+
+                'dispositivos-mayor-uso-' . now()->format('Y-m-d') . '.csv',
+
+                [
+                    'Código',
+                    'Dispositivo',
+                    'Categoría',
+                    'Solicitudes'
+                ],
+
+                $consulta->cursor(),
+
+                fn ($resultado) => [
+
+                    $resultado->codigo,
+                    $resultado->equipo,
+                    $resultado->categoria,
+                    $resultado->total_solicitudes
+
+                ]
+
+            );
+
+        }
+
+        // pagina los resultados y conserva los filtros
+        $resultados = $consulta->paginate(10)
             ->withQueryString();
 
         // envia los resultados a la vista

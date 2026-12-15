@@ -4,7 +4,7 @@
 @endphp
 
 {{-- filtros del reporte --}}
-<form method="get" action="{{ route($ruta) }}" class="row g-3 mb-4">
+<form method="get" action="{{ route($ruta) }}" class="row g-3 mb-4 d-print-none">
 
     <div class="col-12 col-md-3">
 
