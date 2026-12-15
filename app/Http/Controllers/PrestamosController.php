@@ -369,7 +369,7 @@ class PrestamosController extends Controller
             'equipos.*' => 'required|integer|distinct|exists:equipos,id',
 
             // comprueba que la fecha de inicio sea valida
-            'fecha_inicio' => 'required|date',
+            'fecha_inicio' => 'required|date|after_or_equal:today',
 
             // comprueba que la fecha final sea posterior a la inicial
             'fecha_fin' => 'required|date|after:fecha_inicio',
