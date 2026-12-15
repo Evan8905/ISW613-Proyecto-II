@@ -55,6 +55,11 @@ class AppServiceProvider extends ServiceProvider
             )
         );
 
+        // permite consultar reportes al administrador activo
+        Gate::define('consultar-reportes', fn(User $user): bool =>
+            $user->estado && $user->rol_id === User::ADMIN_ROLE_ID
+        );
+
         // Utilizar Bootstrap 5 para los controles de paginación.
         Paginator::useBootstrapFive();
 

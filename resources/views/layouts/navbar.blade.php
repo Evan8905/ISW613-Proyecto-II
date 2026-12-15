@@ -51,9 +51,12 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <a class="nav-link disabled">Reportes</a>
-                </li>
+                @can('consultar-reportes')
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('reportes.*') ? 'active' : '' }}"
+                           href="{{ route('reportes.reservas-usuario') }}">Reportes</a>
+                    </li>
+                @endcan
 
             </ul>
 
