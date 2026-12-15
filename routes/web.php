@@ -11,7 +11,11 @@ use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\PrestamosController;
 use App\Http\Controllers\CalendarioController;
+
 use App\Http\Controllers\ReporteController;
+
+use App\Http\Controllers\EquipoImagenController;
+
 
 
 // Ruta principal
@@ -92,6 +96,10 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     Route::delete('/equipos/{equipo}', [EquipoController::class, 'destroy'])
         ->middleware('can:gestionar-equipos')
         ->name('equipos.destroy');
+
+    Route::get('/equipos/imagenes/{imagen}', [EquipoImagenController::class, 'show'])
+        ->middleware('can:consultar-equipos')
+        ->name('equipos.imagenes.show');
 
     // muestra el listado de prestamos
     Route::get('/prestamos', [PrestamosController::class, 'index'])

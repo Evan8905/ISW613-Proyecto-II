@@ -154,11 +154,21 @@
 
                         <tr>
 
-                            {{-- Imagen temporal --}}
+                            {{-- Imagen principal del equipo --}}
                             <td>
-                                <span class="d-inline-flex align-items-center justify-content-center bg-light rounded p-3">
+                                <span class="d-inline-flex align-items-center justify-content-center bg-light rounded p-1"
+                                      style="width: 60px; height: 60px;">
 
-                                    <i class="bi bi-image fs-4 text-secondary"></i>
+                                    @if ($equipo->imagenes->isNotEmpty())
+                                        <img
+                                            src="{{ route('equipos.imagenes.show', $equipo->imagenes->first()->id) }}"
+                                            alt="{{ $equipo->nombre }}"
+                                            class="rounded border"
+                                            style="width: 50px; height: 50px; object-fit: cover;"
+                                        >
+                                    @else
+                                        <i class="bi bi-image text-secondary fs-3"></i>
+                                    @endif
 
                                 </span>
                             </td>
@@ -191,7 +201,8 @@
                                             data-codigo="{{ $equipo->codigo }}"
                                             data-nombre="{{ $equipo->nombre }}"
                                             data-categoria="{{ $equipo->categoria?->nombre ?? 'Sin categoría' }}"
-                                            data-estado="{{ $equipo->estado }}">
+                                            data-estado="{{ $equipo->estado }}"
+                                            data-imagenes="{{ $equipo->imagenes->map(fn ($imagen) => route('equipos.imagenes.show', $imagen->id))->toJson() }}">
 
                                         <i class="bi bi-eye fs-5"></i>
 
@@ -210,6 +221,10 @@
                                             data-categoria-id="{{ $equipo->categoria_id }}"
                                             data-estado="{{ $equipo->estado }}"
                                             data-version="{{ $equipo->version }}"
+                                            data-imagenes="{{ $equipo->imagenes->map(fn ($imagen) => [
+                                                'id' => $imagen->id,
+                                                'url' => route('equipos.imagenes.show', $imagen->id)
+                                            ])->toJson() }}"
                                             data-url="{{ route('equipos.update', $equipo->id) }}">
 
                                         <i class="bi bi-pencil-square fs-5"></i>
@@ -308,7 +323,73 @@
             boton.dataset.estado;
 
         document.getElementById('editar_imagenes').value = '';
+        // Recuperar las imágenes actuales del equipo.
+        const imagenes = JSON.parse(boton.dataset.imagenes || '[]');
 
+        const contenedor = document.getElementById('editar_imagenes_actuales');
+        const sinImagenes = document.getElementById('editar_sin_imagenes');
+
+        // Limpiar las imágenes del equipo anterior.
+        contenedor.replaceChildren();
+
+        // Mostrar el mensaje únicamente si no existen imágenes.
+        sinImagenes.classList.toggle('d-none', imagenes.length > 0);
+
+        // Mostrar las imágenes existentes.
+        imagenes.forEach(imagen => {
+
+            const columna = document.createElement('div');
+            columna.className = 'col-6 col-md-3';
+
+            const tarjeta = document.createElement('div');
+            tarjeta.className = 'border rounded p-2 text-center';
+
+            const img = document.createElement('img');
+
+            img.src = imagen.url;
+            img.alt = 'Imagen del equipo';
+            img.className = 'img-fluid rounded';
+            img.style.width = '100%';
+            img.style.height = '120px';
+            img.style.objectFit = 'contain';
+            
+            tarjeta.appendChild(img);
+
+            // Botón para eliminar la imagen.
+            const botonEliminar = document.createElement('button');
+
+            botonEliminar.type = 'button';
+            botonEliminar.className = 'btn btn-outline-danger btn-sm w-100 mt-2';
+            botonEliminar.innerHTML = '<i class="bi bi-trash"></i> Eliminar';
+
+            // Marcar la imagen para su eliminación.
+            botonEliminar.addEventListener('click', function () {
+
+                if (!confirm('¿Está seguro que desea eliminar esta imagen?')) {
+                    return;
+                }
+
+                const input = document.createElement('input');
+
+                input.type = 'hidden';
+                input.name = 'imagenes_eliminar[]';
+                input.value = imagen.id;
+
+                contenedor.appendChild(input);
+
+                columna.remove();
+
+                // Mostrar mensaje si no quedan imágenes visibles.
+                sinImagenes.classList.toggle(
+                    'd-none',
+                    contenedor.querySelector('img') !== null
+                );
+            });
+
+            tarjeta.appendChild(botonEliminar);
+            columna.appendChild(tarjeta);
+            contenedor.appendChild(columna);
+        });
     });
 
     // Modal de detalle
@@ -329,6 +410,52 @@
 
         document.getElementById('detalle_estado').textContent =
             boton.dataset.estado;
+
+        // Recuperar las imágenes del equipo seleccionado.
+        const imagenes = JSON.parse(boton.dataset.imagenes || '[]');
+
+        // Obtener los elementos del carrusel.
+        const carrusel = document.getElementById('carruselDetalleEquipo');
+        const contenedor = document.getElementById('detalle_carrusel_imagenes');
+        const sinImagenes = document.getElementById('detalle_sin_imagenes');
+
+        // Reiniciar el carrusel anterior.
+        bootstrap.Carousel.getInstance(carrusel)?.dispose();
+        contenedor.replaceChildren();
+
+        // Mostrar u ocultar el carrusel según existan imágenes.
+        carrusel.classList.toggle('d-none', imagenes.length === 0);
+        sinImagenes.classList.toggle('d-none', imagenes.length > 0);
+
+        // Agregar las imágenes al carrusel.
+        imagenes.forEach((ruta, indice) => {
+
+            const item = document.createElement('div');
+
+            item.className = 'carousel-item';
+
+            if (indice === 0) {
+                item.classList.add('active');
+            }
+
+            const imagen = document.createElement('img');
+
+            imagen.src = ruta;
+            imagen.alt = `Imagen ${indice + 1} del equipo`;
+            imagen.className = 'd-block w-100';
+            imagen.style.height = '280px';
+            imagen.style.objectFit = 'contain';
+
+            item.appendChild(imagen);
+            contenedor.appendChild(item);
+        });
+
+        // Mostrar los controles únicamente si hay varias imágenes.
+        carrusel.querySelectorAll(
+            '.carousel-control-prev, .carousel-control-next'
+        ).forEach(control => {
+            control.classList.toggle('d-none', imagenes.length <= 1);
+        });
 
     });
 
