@@ -304,6 +304,7 @@
                 </div>
 
                 {{-- Reportes --}}
+                @can('consultar-reportes')
                 <div class="col-12 col-md-6 col-lg-4">
 
                     <div class="quick-access-card">
@@ -318,13 +319,16 @@
                             Consulta los reportes del sistema.
                         </p>
 
-                        <span class="text-muted small">
-                            Próximamente
-                        </span>
+                        <a href="{{ route('reportes.reservas-usuario') }}" class="module-link">
+                            Acceder
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
 
                     </div>
 
                 </div>
+
+                @endcan
 
             </div>
 

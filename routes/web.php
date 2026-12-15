@@ -11,6 +11,7 @@ use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\PrestamosController;
 use App\Http\Controllers\CalendarioController;
+use App\Http\Controllers\ReporteController;
 
 
 // Ruta principal
@@ -119,6 +120,11 @@ Route::middleware(['auth', VerificarUsuarioActivo::class])->group(function () {
     Route::post('/prestamos/{id}/devolucion', [PrestamosController::class, 'devolver'])
         ->whereNumber('id')
         ->name('prestamos.devolver');
+
+    // muestra los dispositivos reservados por usuario
+    Route::get('/reportes/dispositivos-por-usuario', [ReporteController::class, 'index'])
+        ->middleware('can:consultar-reportes')
+        ->name('reportes.reservas-usuario');
 
     // muestra el calendario de disponibilidad
     Route::get('/calendario', [CalendarioController::class, 'index'])
